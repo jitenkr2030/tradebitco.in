@@ -1,0 +1,71 @@
+// Production-optimized Prisma schema for Vercel deployment
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["referentialIntegrity"]
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+  // Connection pool settings for production
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+  directUrl = env("DIRECT_DATABASE_URL")
+}
+
+// Connection pooling configuration for better performance
+model ConnectionPool {
+  id          String   @id @default(cuid())
+  maxSize     Int      @default(10)
+  minSize     Int      @default(2)
+  idleTimeout Int      @default(30000) // 30 seconds
+  lifetime    Int      @default(3600000) // 1 hour
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Performance optimization indexes for common queries
+model PerformanceIndex {
+  id          String   @id @default(cuid())
+  tableName   String
+  columnName  String
+  indexType   String   @default("btree")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Database health monitoring
+model DatabaseHealth {
+  id          String   @id @default(cuid())
+  status      String   @default("healthy")
+  checkTime   DateTime @default(now())
+  responseTime Int     @default(0)
+  connections Int      @default(0)
+  maxConnections Int   @default(0)
+  errorRate   Float    @default(0)
+  lastBackup  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Query optimization
+model QueryOptimization {
+  id          String   @id @default(cuid())
+  query       String
+  executionTime Int    @default(0)
+  rowsAffected Int    @default(0)
+  indexUsed   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Cache configuration for frequently accessed data
+model CacheConfig {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String
+  ttl         Int      @default(3600) // 1 hour
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  expiresAt   DateTime @default(now() + 3600 * 1000)
+}

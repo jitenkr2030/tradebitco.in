@@ -1,0 +1,140 @@
+{
+  "version": 2,
+  "name": "tradebitcoin",
+  "builds": [
+    {
+      "src": "package.json",
+      "use": "@vercel/next"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/$1"
+    }
+  ],
+  "env": {
+    "NEXTAUTH_SECRET": "@nextauth_secret",
+    "NEXTAUTH_URL": "@nextauth_url",
+    "DATABASE_URL": "@database_url",
+    "REDIS_URL": "@redis_url",
+    "ZAI_API_KEY": "@zai_api_key",
+    "STRIPE_PUBLISHABLE_KEY": "@stripe_publishable_key",
+    "STRIPE_SECRET_KEY": "@stripe_secret_key",
+    "STRIPE_WEBHOOK_SECRET": "@stripe_webhook_secret",
+    "BINANCE_API_KEY": "@binance_api_key",
+    "BINANCE_API_SECRET": "@binance_api_secret",
+    "COINBASE_API_KEY": "@coinbase_api_key",
+    "COINBASE_API_SECRET": "@coinbase_api_secret",
+    "EMAIL_SERVER_HOST": "@email_server_host",
+    "EMAIL_SERVER_PORT": "@email_server_port",
+    "EMAIL_SERVER_USER": "@email_server_user",
+    "EMAIL_SERVER_PASSWORD": "@email_server_password",
+    "EMAIL_FROM": "@email_from",
+    "CSRF_SECRET": "@csrf_secret",
+    "SENTRY_DSN": "@sentry_dsn",
+    "GOOGLE_ANALYTICS_ID": "@google_analytics_id",
+    "NODE_ENV": "production",
+    "PORT": "3000",
+    "SOCKET_PORT": "3001",
+    "RATE_LIMIT_REQUESTS": "100",
+    "RATE_LIMIT_WINDOW_MS": "60000"
+  },
+  "build": {
+    "env": {
+      "NEXT_PUBLIC_API_URL": "https://tradebitcoin.vercel.app",
+      "NEXT_PUBLIC_WS_URL": "wss://tradebitcoin.vercel.app"
+    }
+  },
+  "functions": {
+    "app/api/**/*": {
+      "maxDuration": 30
+    },
+    "app/api/trading/**/*": {
+      "maxDuration": 60
+    },
+    "app/api/bots/**/*": {
+      "maxDuration": 120
+    },
+    "app/api/analytics/**/*": {
+      "maxDuration": 60
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cleanup",
+      "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/backup",
+      "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/health",
+      "schedule": "*/15 * * * *"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Access-Control-Allow-Methods",
+          "value": "GET, POST, PUT, DELETE, OPTIONS"
+        },
+        {
+          "key": "Access-Control-Allow-Headers",
+          "value": "Content-Type, Authorization"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/dashboard",
+      "destination": "/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/trading",
+      "destination": "/trading",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio",
+      "destination": "/portfolio",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/socket.io/",
+      "destination": "https://tradebitcoin.vercel.app/socket.io/"
+    }
+  ]
+}
