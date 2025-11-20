@@ -16,7 +16,8 @@ const loginSchema = z.object({
 const registerSchema = z.object({
   email: z.string().email("Invalid email address"),
   password: z.string().min(8, "Password must be at least 8 characters"),
-  name: z.string().min(2, "Name must be at least 2 characters")
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  role: z.nativeEnum(UserRole).optional()
 })
 
 const authOptions = {
@@ -65,7 +66,7 @@ const authOptions = {
             email: user.email,
             name: user.name,
             role: user.role,
-            avatar: user.avatar
+            avatar: user.avatar || undefined
           }
         } catch (error) {
           console.error("Authorization error:", error)
@@ -124,7 +125,7 @@ const authOptions = {
       }
       return session
     },
-    async signIn({ user, account, profile }) {
+    async signIn({ user, account, profile }: { user: any; account: any; profile?: any }) {
       // For OAuth providers, create or update user
       if (account?.provider !== "credentials") {
         try {

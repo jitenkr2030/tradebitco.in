@@ -248,16 +248,16 @@ export class BillingService {
         stripeCustomerId: subscription.customer as string,
         planId,
         status: subscription.status,
-        currentPeriodStart: new Date(subscription.current_period_start * 1000),
-        currentPeriodEnd: new Date(subscription.current_period_end * 1000),
+        currentPeriodStart: new Date((subscription as any).current_period_start * 1000),
+        currentPeriodEnd: new Date((subscription as any).current_period_end * 1000),
         cancelAtPeriodEnd: subscription.cancel_at_period_end,
         metadata: plan.metadata,
       },
       update: {
         stripeSubscriptionId: subscription.id,
         status: subscription.status,
-        currentPeriodStart: new Date(subscription.current_period_start * 1000),
-        currentPeriodEnd: new Date(subscription.current_period_end * 1000),
+        currentPeriodStart: new Date((subscription as any).current_period_start * 1000),
+        currentPeriodEnd: new Date((subscription as any).current_period_end * 1000),
         cancelAtPeriodEnd: subscription.cancel_at_period_end,
         metadata: plan.metadata,
       }
@@ -286,8 +286,8 @@ export class BillingService {
       where: { userId },
       data: {
         status: subscription.status,
-        currentPeriodStart: new Date(subscription.current_period_start * 1000),
-        currentPeriodEnd: new Date(subscription.current_period_end * 1000),
+        currentPeriodStart: new Date((subscription as any).current_period_start * 1000),
+        currentPeriodEnd: new Date((subscription as any).current_period_end * 1000),
         cancelAtPeriodEnd: subscription.cancel_at_period_end,
         metadata: plan.metadata,
       }
@@ -317,11 +317,11 @@ export class BillingService {
   }
 
   private async handleInvoicePaymentSucceeded(invoice: Stripe.Invoice): Promise<void> {
-    const subscriptionId = invoice.subscription
+    const subscriptionId = (invoice as any).subscription
     if (!subscriptionId) return
 
     // Get subscription details
-    const subscription = await stripe.subscriptions.retrieve(subscriptionId as string)
+    const subscription = await stripe!.subscriptions.retrieve(subscriptionId as string)
     const userId = subscription.metadata?.userId
 
     if (!userId) return
@@ -346,11 +346,11 @@ export class BillingService {
   }
 
   private async handleInvoicePaymentFailed(invoice: Stripe.Invoice): Promise<void> {
-    const subscriptionId = invoice.subscription
+    const subscriptionId = (invoice as any).subscription
     if (!subscriptionId) return
 
     // Get subscription details
-    const subscription = await stripe.subscriptions.retrieve(subscriptionId as string)
+    const subscription = await stripe!.subscriptions.retrieve(subscriptionId as string)
     const userId = subscription.metadata?.userId
 
     if (!userId) return

@@ -17,7 +17,8 @@ const loginSchema = z.object({
 const registerSchema = z.object({
   email: z.string().email("Invalid email address"),
   password: z.string().min(8, "Password must be at least 8 characters"),
-  name: z.string().min(2, "Name must be at least 2 characters")
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  role: z.nativeEnum(UserRole).optional()
 })
 
 const authOptions = {
@@ -82,7 +83,7 @@ const authOptions = {
             email: user.email,
             name: user.name,
             role: user.role,
-            avatar: user.avatar
+            avatar: user.avatar || undefined
           }
         } catch (error) {
           console.error("Authorization error:", error)
@@ -110,7 +111,8 @@ const authOptions = {
           name: profile.name,
           email: profile.email,
           image: profile.picture,
-          emailVerified: profile.email_verified ? new Date() : null
+          emailVerified: profile.email_verified ? new Date() : null,
+          role: UserRole.TRADER
         }
       }
     }),
@@ -127,7 +129,8 @@ const authOptions = {
           name: profile.name || profile.login,
           email: profile.email,
           image: profile.avatar_url,
-          emailVerified: profile.email ? new Date() : null
+          emailVerified: profile.email ? new Date() : null,
+          role: UserRole.TRADER
         }
       }
     })
@@ -170,7 +173,7 @@ const authOptions = {
       }
       return session
     },
-    async signIn({ user, account, profile }) {
+    async signIn({ user, account, profile }: { user: any; account: any; profile?: any }) {
       // For OAuth providers, create or update user with production optimizations
       if (account?.provider !== "credentials") {
         try {
@@ -188,7 +191,7 @@ const authOptions = {
                 avatar: user.image,
                 role: UserRole.TRADER,
                 status: "ACTIVE",
-                emailVerified: new Date()
+                emailVerified: true
               }
             })
           } else if (existingUser.status !== "ACTIVE") {
@@ -302,7 +305,7 @@ export async function registerUser(data: {
         password: hashedPassword,
         role,
         status: "ACTIVE",
-        emailVerified: new Date()
+        emailVerified: false
       },
       select: {
         id: true,

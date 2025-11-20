@@ -1085,7 +1085,7 @@ export class RealTimeAnalyticsEngine extends EventEmitter {
     // Simplified ATR calculation
     if (prices.length < period + 1) return 0
     
-    const trueRanges = []
+    const trueRanges: number[] = []
     for (let i = 1; i < prices.length; i++) {
       const tr = Math.max(
         prices[i] - prices[i - 1],

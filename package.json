@@ -82,12 +82,13 @@
     "dotenv": "^17.2.3",
     "embla-carousel-react": "^8.6.0",
     "express-rate-limit": "^8.1.0",
-    "firebase": "^12.4.0",
+    "firebase": "^10.12.2",
     "framer-motion": "^12.23.2",
     "helmet": "^8.1.0",
     "input-otp": "^1.4.2",
+    "jose": "^6.1.2",
     "lucide-react": "^0.525.0",
-    "next": "15.3.5",
+    "next": "14.2.25",
     "next-auth": "^4.24.11",
     "next-intl": "^4.3.4",
     "next-themes": "^0.4.6",
@@ -135,7 +136,7 @@
     "@types/react-dom": "^19",
     "babel-loader": "^10.0.0",
     "eslint": "^9",
-    "eslint-config-next": "15.3.5",
+    "eslint-config-next": "14.2.25",
     "jest": "^30.2.0",
     "jest-environment-jsdom": "^30.2.0",
     "nodemon": "^3.1.10",
@@ -144,5 +145,20 @@
     "ts-jest": "^29.4.5",
     "tw-animate-css": "^1.3.5",
     "typescript": "^5"
-  }
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jitenkr2030/tradebitco.in.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/jitenkr2030/tradebitco.in/issues"
+  },
+  "homepage": "https://github.com/jitenkr2030/tradebitco.in#readme"
 }

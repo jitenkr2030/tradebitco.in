@@ -38,7 +38,7 @@ export class ApiDocumentationGenerator {
           type: 'string'
         }
       ],
-      item: []
+      item: [] as any[]
     }
 
     // Convert OpenAPI paths to Postman items
@@ -55,13 +55,15 @@ export class ApiDocumentationGenerator {
                 key: 'Content-Type',
                 value: 'application/json'
               }
-            ],
+            ] as Array<{ key: string; value: string; description?: any }>,
             url: {
               raw: '{{base_url}}' + path,
               host: ['{{base_url}}'],
-              path: path.split('/').filter(Boolean)
+              path: path.split('/').filter(Boolean),
+              query: [] as Array<{ key: any; value: any; description?: any; disabled?: boolean }>
             },
-            description: operation.description
+            description: operation.description,
+            body: {} as any
           }
         }
 
