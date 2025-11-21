@@ -1,5 +1,8 @@
 'use client'
 
+"use client";
+export const dynamic = "force-dynamic";
+
 import { useState, useEffect } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -18,7 +21,9 @@ import {
 } from "lucide-react"
 
 export default function AlertsPage() {
-  const { data: session, status } = useSession()
+  const sessionState = typeof window !== 'undefined' ? useSession() : { data: null, status: 'loading' as const };
+  const session = sessionState.data;
+  const status = sessionState.status;
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
 
