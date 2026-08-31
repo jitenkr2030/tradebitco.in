@@ -527,9 +527,13 @@ export const monitoringService = new MonitoringService()
 
 // Global access
 declare global {
+  // eslint-disable-next-line no-var
   var analyticsTracker: AnalyticsTracker | undefined
+  // eslint-disable-next-line no-var
   var performanceMonitor: PerformanceMonitor | undefined
+  // eslint-disable-next-line no-var
   var errorTracker: ErrorTracker | undefined
+  // eslint-disable-next-line no-var
   var businessMetrics: BusinessMetrics | undefined
 }
 

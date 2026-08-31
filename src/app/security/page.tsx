@@ -69,7 +69,7 @@ export default function SecurityPage() {
                 <p className="text-muted-foreground leading-relaxed">{feature.description}</p>
               </CardContent>
             </Card>
-          ))
+          ))}
         </div>
 
         <Card className="mb-12">

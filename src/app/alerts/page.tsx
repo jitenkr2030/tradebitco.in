@@ -21,9 +21,7 @@ import {
 } from "lucide-react"
 
 export default function AlertsPage() {
-  const sessionState = typeof window !== 'undefined' ? useSession() : { data: null, status: 'loading' as const };
-  const session = sessionState.data;
-  const status = sessionState.status;
+  const { data: session, status } = useSession();
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
 
