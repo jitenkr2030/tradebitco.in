@@ -255,15 +255,11 @@ export default function MobileAnalytics({ userId, enableDebug = false }: MobileA
       const batch = getEventBatch()
       batch.push(event)
       
-      // Send batch if it has 10 events or more
-      if (batch.length >= 10) {
-        await sendBatchToServer(batch)
-        clearEventBatch()
-      } else {
-        saveEventBatch(batch)
-      }
+      // Store locally only - don't send to non-existent API
+      // This prevents network errors from disrupting the app
+      saveEventBatch(batch)
     } catch (error) {
-      console.error('Failed to send analytics event:', error)
+      // Silently fail - analytics should never break the app
     }
   }
 
@@ -315,13 +311,6 @@ export default function MobileAnalytics({ userId, enableDebug = false }: MobileA
   const handleOnline = () => {
     setIsOnline(true)
     trackEvent('connection_change', { status: 'online' })
-    
-    // Send any pending events
-    const batch = getEventBatch()
-    if (batch.length > 0) {
-      sendBatchToServer(batch)
-      clearEventBatch()
-    }
   }
 
   const handleOffline = () => {
@@ -357,12 +346,15 @@ export default function MobileAnalytics({ userId, enableDebug = false }: MobileA
       page_views: events.filter(e => e.event === 'page_view').length,
     })
     
-    // Send any remaining events
+    // Store remaining events locally for later
     const batch = getEventBatch()
     if (batch.length > 0) {
-      // Use sendBeacon for reliable delivery
       const data = JSON.stringify({ events: batch })
-      navigator.sendBeacon('/api/analytics/mobile', data)
+      try {
+        localStorage.setItem('pendingAnalyticsBatch', data)
+      } catch (e) {
+        // localStorage might be full, silently fail
+      }
     }
   }
 

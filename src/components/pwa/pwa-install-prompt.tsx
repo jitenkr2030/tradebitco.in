@@ -250,6 +250,12 @@ export default function PWAInstallPrompt({ className }: PWAInstallPromptProps) {
     )
   }
 
+  // Don't render anything visible when there's nothing to show
+  // This prevents the component from blocking clicks on the page
+  if (!showInstallPrompt && !showOfflineAlert && !isIOS) {
+    return null
+  }
+
   return (
     <div className={`space-y-4 ${className}`}>
       {/* Install prompt */}

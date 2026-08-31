@@ -58,7 +58,32 @@ export default function HomePage() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  if (!mounted) return null
+  if (!mounted) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-950 via-blue-950 to-gray-900">
+        <nav className="fixed top-0 w-full z-50 bg-gray-900/95 backdrop-blur-md border-b border-gray-800">
+          <div className="container mx-auto px-4 py-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <div className="h-8 w-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                  <BarChart3 className="h-5 w-5 text-white" />
+                </div>
+                <span className="text-white font-bold text-xl">TradeBitcoin</span>
+              </div>
+              <div className="flex items-center space-x-4">
+                <Button asChild variant="ghost" className="text-gray-300 hover:text-white">
+                  <Link href="/login">Sign In</Link>
+                </Button>
+                <Button asChild className="bg-blue-600 hover:bg-blue-700">
+                  <Link href="/login">Get Started</Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-950 via-blue-950 to-gray-900">
@@ -126,9 +151,11 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* PWA Install Prompt */}
-      <div className="fixed top-20 right-4 z-40 max-w-sm">
-        <PWAInstallPrompt />
+      {/* PWA Install Prompt - only show when installable, never block page */}
+      <div className="fixed top-20 right-4 z-40 max-w-sm pointer-events-none">
+        <div className="pointer-events-auto">
+          <PWAInstallPrompt />
+        </div>
       </div>
 
       {/* Hero Section */}
