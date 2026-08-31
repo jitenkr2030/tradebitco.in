@@ -1,0 +1,1697 @@
+     1→// This is your Prisma schema file,
+     2→// learn more about it in the docs: https://pris.ly/d/prisma-schema
+     3→
+     4→// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+     5→// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+     6→
+     7→generator client {
+     8→  provider = "prisma-client-js"
+     9→}
+    10→
+    11→datasource db {
+    12→  provider = "sqlite"
+    13→  url      = env("DATABASE_URL")
+    14→}
+    15→
+    16→// User and Authentication Models
+    17→model User {
+    18→  id            String   @id @default(cuid())
+    19→  email         String   @unique
+    20→  name          String?
+    21→  avatar        String?
+    22→  password      String?  // For credentials authentication
+    23→  role          UserRole @default(TRADER)
+    24→  status        UserStatus @default(ACTIVE)
+    25→  apiKey        String?
+    26→  apiSecret     String?
+    27→  stripeCustomerId String? // Stripe customer ID for billing
+    28→  emailVerified Boolean? @default(false)
+    29→  country       String?
+    30→  timezone      String?
+    31→  language      String?
+    32→  lastLoginAt   DateTime?
+    33→  createdAt     DateTime @default(now())
+    34→  updatedAt     DateTime @updatedAt
+    35→
+    36→  // Relations
+    37→  accounts      Account[]
+    38→  sessions      Session[]
+    39→  portfolios    Portfolio[]
+    40→  orders        Order[]
+    41→  trades        Trade[]
+    42→  bots          TradingBot[]
+    43→  exchangeAccounts ExchangeAccount[]
+    44→  blogPosts     BlogPost[]
+    45→  blogComments  BlogComment[]
+    46→  subscription  Subscription?
+    47→  invoices      Invoice[]
+    48→  posts         Post[]
+    49→  notifications Notification[]
+    50→  webhooks      Webhook[]
+    51→  pages         Page[]
+    52→  auditLogs     AuditLog[]
+    53→  comments      Comment[]
+    54→  pushSubscriptions PushSubscription[]
+    55→  notificationPreferences NotificationPreferences?
+    56→  syncDevices   SyncDevice[]
+    57→  syncStatus    SyncStatus?
+    58→  syncChanges   SyncChange[]
+    59→  syncConflicts SyncConflict[]
+    60→  accessRules   AccessRule[]
+    61→  usageTracking UsageTracking[]
+    62→  strategyListings StrategyListing[]
+    63→  strategyPurchasesAsBuyer StrategyPurchase[] @relation("StrategyPurchaseBuyer")
+    64→  strategyPurchasesAsSeller StrategyPurchase[] @relation("StrategyPurchaseSeller")
+    65→  strategyReviews StrategyReview[]
+    66→  strategyLicenses StrategyLicense[]
+    67→  strategyRefunds StrategyRefund[]
+    68→  revenueShares RevenueShare[]
+    69→  apiKeys       ApiKey[]
+    70→  apiUsage      ApiUsage[]
+    71→  whiteLabelConfigs WhiteLabelConfig[]
+    72→  webhookLogs   WebhookLog[]
+    73→
+    74→  @@map("users")
+    75→  @@index([email])
+    76→  @@index([status])
+    77→  @@index([role])
+    78→  @@index([createdAt])
+    79→  @@index([lastLoginAt])
+    80→}
+    81→
+    82→enum UserRole {
+    83→  TRADER
+    84→  INVESTOR
+    85→  ADMIN
+    86→}
+    87→
+    88→enum UserStatus {
+    89→  ACTIVE
+    90→  SUSPENDED
+    91→  DELETED
+    92→}
+    93→
+    94→// Billing Models
+    95→model Subscription {
+    96→  id                    String   @id @default(cuid())
+    97→  userId                String   @unique
+    98→  stripeSubscriptionId   String   @unique
+    99→  stripeSubscriptionItemId String?
+   100→  stripeCustomerId      String
+   101→  planId                String?
+   102→  status                String   // active, canceled, incomplete, incomplete_expired, past_due, trialing, unpaid
+   103→  currentPeriodStart    DateTime
+   104→  currentPeriodEnd      DateTime
+   105→  cancelAtPeriodEnd    Boolean  @default(false)
+   106→  metadata              Json?
+   107→  createdAt             DateTime @default(now())
+   108→  updatedAt             DateTime @updatedAt
+   109→
+   110→  // Relations
+   111→  user                  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+   112→  invoices              Invoice[]
+   113→  plan                  SubscriptionPlan? @relation(fields: [planId], references: [id], onDelete: SetNull)
+   114→
+   115→  @@map("subscriptions")
+   116→}
+   117→
+   118→model Invoice {
+   119→  id                    String   @id @default(cuid())
+   120→  userId                String
+   121→  subscriptionId        String
+   122→  stripeInvoiceId       String   @unique
+   123→  stripeSubscriptionId   String
+   124→  amount                Float
+   125→  currency              String
+   126→  status                String
+   127→  hostedInvoiceUrl      String?
+   128→  invoicePdf            String?
+   129→  periodStart           DateTime
+   130→  periodEnd             DateTime
+   131→  createdAt             DateTime @default(now())
+   132→  updatedAt             DateTime @updatedAt
+   133→
+   134→  // Relations
+   135→  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+   136→  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+   137→
+   138→  @@map("invoices")
+   139→}
+   140→
+   141→// Exchange Models
+   142→model Exchange {
+   143→  id          String   @id @default(cuid())
+   144→  name        String   @unique
+   145→  displayName String
+   146→  logo        String?
+   147→  website     String?
+   148→  apiBaseUrl  String?
+   149→  wsUrl       String?
+   150→  status      ExchangeStatus @default(ACTIVE)
+   151→  features    Json     // Supported features: spot, margin, futures, etc.
+   152→  createdAt   DateTime @default(now())
+   153→  updatedAt   DateTime @updatedAt
+   154→
+   155→  // Relations
+   156→  assets       Asset[]
+   157→  markets      Market[]
+   158→  exchangeAccounts ExchangeAccount[]
+   159→
+   160→  @@map("exchanges")
+   161→}
+   162→
+   163→enum ExchangeStatus {
+   164→  ACTIVE
+   165→  MAINTENANCE
+   166→  DISABLED
+   167→}
+   168→
+   169→model ExchangeAccount {
+   170→  id           String   @id @default(cuid())
+   171→  userId       String
+   172→  exchangeId   String
+   173→  apiKey       String
+   174→  apiSecret    String
+   175→  passphrase   String?  // For exchanges that require it
+   176→  nickname     String?
+   177→  status       AccountStatus @default(ACTIVE)
+   178→  permissions  Json     // Trading, withdrawal, etc.
+   179→  createdAt    DateTime @default(now())
+   180→  updatedAt    DateTime @updatedAt
+   181→
+   182→  // Relations
+   183→  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+   184→  exchange     Exchange @relation(fields: [exchangeId], references: [id], onDelete: Cascade)
+   185→  orders       Order[]
+   186→  trades       Trade[]
+   187→
+   188→  @@unique([userId, exchangeId])
+   189→  @@map("exchange_accounts")
+   190→}
+   191→
+   192→enum AccountStatus {
+   193→  ACTIVE
+   194→  DISABLED
+   195→  ERROR
+   196→}
+   197→
+   198→// Asset and Market Models
+   199→model Asset {
+   200→  id          String   @id @default(cuid())
+   201→  symbol      String   @unique
+   202→  name        String
+   203→  type        AssetType
+   204→  precision   Int      // Decimal places
+   205→  category    AssetCategory? @default(CRYPTO)
+   206→  description String?
+   207→  website     String?
+   208→  whitepaper  String?
+   209→  createdAt   DateTime @default(now())
+   210→  updatedAt   DateTime @updatedAt
+   211→
+   212→  // Relations
+   213→  exchanges   Exchange[]
+   214→  baseMarkets Market[] @relation("BaseAsset")
+   215→  quoteMarkets Market[] @relation("QuoteAsset")
+   216→  portfolioAssets PortfolioAsset[]
+   217→  correlations1 AssetCorrelation[] @relation("Asset1Correlation")
+   218→  correlations2 AssetCorrelation[] @relation("Asset2Correlation")
+   219→
+   220→  @@map("assets")
+   221→  @@index([symbol])
+   222→  @@index([type])
+   223→  @@index([category])
+   224→  @@index([createdAt])
+   225→}
+   226→
+   227→enum AssetType {
+   228→  CRYPTO
+   229→  STOCK
+   230→  FOREX
+   231→  COMMODITY
+   232→  ETF
+   233→  BOND
+   234→  REAL_ESTATE
+   235→  CASH
+   236→}
+   237→
+   238→enum AssetCategory {
+   239→  CRYPTO
+   240→  DEFI
+   241→  NFT
+   242→  STOCKS
+   243→  BONDS
+   244→  COMMODITIES
+   245→  REAL_ESTATE
+   246→  CASH_EQUIVALENTS
+   247→  ALTERNATIVE
+   248→}
+   249→
+   250→model Market {
+   251→  id            String   @id @default(cuid())
+   252→  exchangeId    String
+   253→  baseAssetId   String
+   254→  quoteAssetId  String
+   255→  symbol        String   // e.g., BTCUSDT
+   256→  status        MarketStatus @default(ACTIVE)
+   257→  minPrice      Float?
+   258→  maxPrice      Float?
+   259→  tickSize      Float?
+   260→  stepSize      Float?
+   261→  createdAt     DateTime @default(now())
+   262→  updatedAt     DateTime @updatedAt
+   263→
+   264→  // Relations
+   265→  exchange      Exchange @relation(fields: [exchangeId], references: [id], onDelete: Cascade)
+   266→  baseAsset     Asset    @relation("BaseAsset", fields: [baseAssetId], references: [id], onDelete: Cascade)
+   267→  quoteAsset    Asset    @relation("QuoteAsset", fields: [quoteAssetId], references: [id], onDelete: Cascade)
+   268→  orders        Order[]
+   269→  trades        Trade[]
+   270→  marketData    MarketData[]
+   271→
+   272→  @@unique([exchangeId, symbol])
+   273→  @@map("markets")
+   274→  @@index([exchangeId])
+   275→  @@index([baseAssetId])
+   276→  @@index([quoteAssetId])
+   277→  @@index([status])
+   278→  @@index([symbol])
+   279→}
+   280→
+   281→enum MarketStatus {
+   282→  ACTIVE
+   283→  SUSPENDED
+   284→  DELISTED
+   285→}
+   286→
+   287→// Trading Models
+   288→model Order {
+   289→  id              String      @id @default(cuid())
+   290→  userId          String
+   291→  exchangeAccountId String
+   292→  marketId        String
+   293→  type            OrderType
+   294→  side            OrderSide
+   295→  amount          Float
+   296→  price           Float?
+   297→  status          OrderStatus  @default(PENDING)
+   298→  filledAmount    Float       @default(0)
+   299→  filledPrice     Float?
+   300→  fee             Float?
+   301→  feeCurrency     String?
+   302→  clientOrderId   String?     // User-provided order ID
+   303→  exchangeOrderId String?     // Exchange-provided order ID
+   304→  leverage        Int?        // For margin/futures trading
+   305→  // Advanced order fields
+   306→  stopPrice       Float?      // For stop orders
+   307→  takeProfitPrice Float?      // For take profit orders
+   308→  stopLossPrice   Float?      // For stop loss orders
+   309→  icebergQty      Float?      // For iceberg orders
+   310→  trailingStopAmount Float?   // For trailing stop orders
+   311→  trailingStopPercent Float?  // For trailing stop orders
+   312→  ocoGroupId      String?     // For OCO orders
+   313→  ocoSecondaryOrderId String? // For OCO orders
+   314→  timeInForce     String?     // GTC, IOC, FOK
+   315→  createdAt       DateTime    @default(now())
+   316→  updatedAt       DateTime    @updatedAt
+   317→  executedAt      DateTime?
+   318→
+   319→  // Relations
+   320→  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+   321→  exchangeAccount ExchangeAccount @relation(fields: [exchangeAccountId], references: [id], onDelete: Cascade)
+   322→  market          Market      @relation(fields: [marketId], references: [id], onDelete: Cascade)
+   323→  trades          Trade[]
+   324→
+   325→  @@map("orders")
+   326→  @@index([userId])
+   327→  @@index([exchangeAccountId])
+   328→  @@index([marketId])
+   329→  @@index([status])
+   330→  @@index([type])
+   331→  @@index([side])
+   332→  @@index([createdAt])
+   333→  @@index([executedAt])
+   334→  @@index([exchangeOrderId])
+   335→}
+   336→
+   337→enum OrderType {
+   338→  MARKET
+   339→  LIMIT
+   340→  STOP
+   341→  STOP_LIMIT
+   342→  TAKE_PROFIT
+   343→  TAKE_PROFIT_LIMIT
+   344→  TRAILING_STOP
+   345→  OCO
+   346→  ICEBERG
+   347→  FILL_OR_KILL
+   348→  IMMEDIATE_OR_CANCEL
+   349→}
+   350→
+   351→enum OrderSide {
+   352→  BUY
+   353→  SELL
+   354→}
+   355→
+   356→enum OrderStatus {
+   357→  PENDING
+   358→  OPEN
+   359→  PARTIALLY_FILLED
+   360→  FILLED
+   361→  CANCELLED
+   362→  EXPIRED
+   363→  REJECTED
+   364→}
+   365→
+   366→model Trade {
+   367→  id              String   @id @default(cuid())
+   368→  userId          String
+   369→  exchangeAccountId String
+   370→  marketId        String
+   371→  orderId         String?
+   372→  botId           String?
+   373→  side            OrderSide
+   374→  amount          Float
+   375→  price           Float
+   376→  fee             Float?
+   377→  feeCurrency     String?
+   378→  exchangeTradeId String?
+   379→  createdAt       DateTime @default(now())
+   380→
+   381→  // Relations
+   382→  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+   383→  exchangeAccount ExchangeAccount @relation(fields: [exchangeAccountId], references: [id], onDelete: Cascade)
+   384→  market          Market      @relation(fields: [marketId], references: [id], onDelete: Cascade)
+   385→  order           Order?      @relation(fields: [orderId], references: [id], onDelete: SetNull)
+   386→  bot             TradingBot? @relation(fields: [botId], references: [id], onDelete: SetNull)
+   387→
+   388→  @@map("trades")
+   389→  @@index([userId])
+   390→  @@index([exchangeAccountId])
+   391→  @@index([marketId])
+   392→  @@index([orderId])
+   393→  @@index([botId])
+   394→  @@index([side])
+   395→  @@index([createdAt])
+   396→  @@index([exchangeTradeId])
+   397→}
+   398→
+   399→// Portfolio Models
+   400→model Portfolio {
+   401→  id          String   @id @default(cuid())
+   402→  userId      String
+   403→  name        String
+   404→  description String?
+   405→  type        PortfolioType @default(TRADING)
+   406→  status      PortfolioStatus @default(ACTIVE)
+   407→  totalValue  Float    @default(0)
+   408→  targetValue Float?   // For goal-based investing
+   409→  targetDate  DateTime? // For goal-based investing
+   410→  riskLevel   RiskLevel @default(MEDIUM)
+   411→  rebalanceFrequency RebalanceFrequency @default(MANUAL)
+   412→  autoRebalance Boolean @default(false)
+   413→  createdAt   DateTime @default(now())
+   414→  updatedAt   DateTime @updatedAt
+   415→
+   416→  // Relations
+   417→  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+   418→  assets      PortfolioAsset[]
+   419→  performance  PortfolioPerformance[]
+   420→  goals        InvestmentGoal[]
+   421→  rebalances   PortfolioRebalance[]
+   422→  taxReports   TaxReport[]
+   423→  defiPositions DeFiPosition[]
+   424→  nfts         NFT[]
+   425→  correlations AssetCorrelation[]
+   426→  performanceAttributions PerformanceAttribution[]
+   427→
+   428→  @@unique([userId, name])
+   429→  @@map("portfolios")
+   430→  @@index([userId])
+   431→  @@index([type])
+   432→  @@index([status])
+   433→  @@index([createdAt])
+   434→  @@index([totalValue])
+   435→}
+   436→
+   437→enum PortfolioType {
+   438→  TRADING
+   439→  INVESTMENT
+   440→  SIMULATION
+   441→  RETIREMENT
+   442→  EDUCATION
+   443→  EMERGENCY_FUND
+   444→}
+   445→
+   446→enum PortfolioStatus {
+   447→  ACTIVE
+   448→  ARCHIVED
+   449→  CLOSED
+   450→  FROZEN
+   451→}
+   452→
+   453→enum RiskLevel {
+   454→  LOW
+   455→  MEDIUM
+   456→  HIGH
+   457→  AGGRESSIVE
+   458→}
+   459→
+   460→enum RebalanceFrequency {
+   461→  MANUAL
+   462→  DAILY
+   463→  WEEKLY
+   464→  MONTHLY
+   465→  QUARTERLY
+   466→  YEARLY
+   467→}
+   468→
+   469→model PortfolioAsset {
+   470→  id          String   @id @default(cuid())
+   471→  portfolioId String
+   472→  assetId     String
+   473→  amount      Float
+   474→  avgPrice    Float?
+   475→  value       Float?
+   476→  costBasis   Float?   // For tax calculations
+   477→  acquisitionDate DateTime?
+   478→  targetAllocation Float? // For rebalancing
+   479→  currentAllocation Float? // Current percentage allocation
+   480→  createdAt   DateTime @default(now())
+   481→  updatedAt   DateTime @updatedAt
+   482→
+   483→  // Relations
+   484→  portfolio   Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+   485→  asset       Asset     @relation(fields: [assetId], references: [id], onDelete: Cascade)
+   486→  dividends    Dividend[]
+   487→  stakingRewards StakingReward[]
+   488→  rebalanceTrades RebalanceTrade[]
+   489→  taxLots     TaxLot[]
+   490→
+   491→  @@unique([portfolioId, assetId])
+   492→  @@map("portfolio_assets")
+   493→}
+   494→
+   495→model PortfolioPerformance {
+   496→  id          String   @id @default(cuid())
+   497→  portfolioId String
+   498→  date        DateTime @default(now())
+   499→  totalValue  Float
+   500→  dailyChange Float?
+   501→  dailyChangePercent Float?
+   502→  totalReturn Float?
+   503→  totalReturnPercent Float?
+   504→  volatility  Float?   // Risk metrics
+   505→  sharpeRatio Float?   // Risk-adjusted return
+   506→  maxDrawdown Float?   // Maximum drawdown
+   507→  beta        Float?   // Market correlation
+   508→  alpha       Float?   // Excess return
+   509→  informationRatio Float? // Active return relative to benchmark
+   510→  sortinoRatio Float?  // Downside risk-adjusted return
+   511→  calmarRatio Float?   // Return relative to maximum drawdown
+   512→  createdAt   DateTime @default(now())
+   513→
+   514→  // Relations
+   515→  portfolio   Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+   516→
+   517→  @@unique([portfolioId, date])
+   518→  @@map("portfolio_performance")
+   519→  @@index([portfolioId])
+   520→  @@index([date])
+   521→  @@index([totalValue])
+   522→  @@index([totalReturnPercent])
+   523→}
+   524→
+   525→// Investment Goals for Goal-Based Investing
+   526→model InvestmentGoal {
+   527→  id          String   @id @default(cuid())
+   528→  portfolioId String
+   529→  name        String
+   530→  description String?
+   531→  targetValue Float
+   532→  targetDate  DateTime
+   533→  currentProgress Float @default(0)
+   534→  status      GoalStatus @default(ACTIVE)
+   535→  priority    GoalPriority @default(MEDIUM)
+   536→  createdAt   DateTime @default(now())
+   537→  updatedAt   DateTime @updatedAt
+   538→
+   539→  // Relations
+   540→  portfolio   Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+   541→
+   542→  @@map("investment_goals")
+   543→}
+   544→
+   545→enum GoalStatus {
+   546→  ACTIVE
+   547→  COMPLETED
+   548→  PAUSED
+   549→  CANCELLED
+   550→}
+   551→
+   552→enum GoalPriority {
+   553→  LOW
+   554→  MEDIUM
+   555→  HIGH
+   556→  CRITICAL
+   557→}
+   558→
+   559→// Portfolio Rebalancing
+   560→model PortfolioRebalance {
+   561→  id          String   @id @default(cuid())
+   562→  portfolioId String
+   563→  triggerType RebalanceTriggerType @default(MANUAL)
+   564→  reason      String?
+   565→  status      RebalanceStatus @default(PENDING)
+   566→  beforeValue Float
+   567→  afterValue  Float?
+   568→  deviation   Float?   // Percentage deviation from target
+   569→  executedAt  DateTime?
+   570→  createdAt   DateTime @default(now())
+   571→  updatedAt   DateTime @updatedAt
+   572→
+   573→  // Relations
+   574→  portfolio   Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+   575→  trades      RebalanceTrade[]
+   576→
+   577→  @@map("portfolio_rebalances")
+   578→}
+   579→
+   580→enum RebalanceTriggerType {
+   581→  MANUAL
+   582→  SCHEDULED
+   583→  THRESHOLD
+   584→  MARKET_EVENT
+   585→  PERFORMANCE_BASED
+   586→}
+   587→
+   588→enum RebalanceStatus {
+   589→  PENDING
+   590→  EXECUTING
+   591→  COMPLETED
+   592→  FAILED
+   593→  CANCELLED
+   594→}
+   595→
+   596→model RebalanceTrade {
+   597→  id            String   @id @default(cuid())
+   598→  rebalanceId   String
+   599→  portfolioAssetId String
+   600→  action        RebalanceAction
+   601→  amount        Float
+   602→  targetValue   Float?
+   603→  status        TradeStatus @default(PENDING)
+   604→  orderId       String?
+   605→  executedAt    DateTime?
+   606→  createdAt     DateTime @default(now())
+   607→
+   608→  // Relations
+   609→  rebalance     PortfolioRebalance @relation(fields: [rebalanceId], references: [id], onDelete: Cascade)
+   610→  portfolioAsset PortfolioAsset @relation(fields: [portfolioAssetId], references: [id], onDelete: Cascade)
+   611→
+   612→  @@map("rebalance_trades")
+   613→}
+   614→
+   615→enum RebalanceAction {
+   616→  BUY
+   617→  SELL
+   618→  HOLD
+   619→}
+   620→
+   621→enum TradeStatus {
+   622→  PENDING
+   623→  EXECUTED
+   624→  FAILED
+   625→  CANCELLED
+   626→}
+   627→
+   628→// Tax Reporting
+   629→model TaxReport {
+   630→  id          String   @id @default(cuid())
+   631→  portfolioId String
+   632→  year        Int      // Tax year
+   633→  reportType  TaxReportType
+   634→  totalGains  Float?
+   635→  totalLosses Float?
+   636→  netGains    Float?
+   637→  shortTermGains Float?
+   638→  longTermGains Float?
+   639→  costBasis  Float?
+   640→  marketValue Float?
+   641→  status      ReportStatus @default(GENERATING)
+   642→  generatedAt DateTime?
+   643→  filedAt     DateTime?
+   644→  createdAt   DateTime @default(now())
+   645→  updatedAt   DateTime @updatedAt
+   646→
+   647→  // Relations
+   648→  portfolio   Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+   649→  taxLots     TaxLot[]
+   650→
+   651→  @@unique([portfolioId, year, reportType])
+   652→  @@map("tax_reports")
+   653→}
+   654→
+   655→enum TaxReportType {
+   656→  CAPITAL_GAINS
+   657→  DIVIDEND_INCOME
+   658→  STAKING_REWARDS
+   659→  TRADING_ACTIVITY
+   660→  COMPREHENSIVE
+   661→}
+   662→
+   663→enum ReportStatus {
+   664→  GENERATING
+   665→  COMPLETED
+   666→  ERROR
+   667→  FILED
+   668→}
+   669→
+   670→model TaxLot {
+   671→  id          String   @id @default(cuid())
+   672→  taxReportId String
+   673→  portfolioAssetId String
+   674→  acquisitionDate DateTime
+   675→  acquisitionPrice Float
+   676→  acquisitionCost Float
+   677→  disposalDate DateTime?
+   678→  disposalPrice Float?
+   679→  disposalCost Float?
+   680→  quantity    Float
+   681→  gainLoss    Float?
+   682→  term        TaxTerm @default(SHORT_TERM)
+   683→  createdAt   DateTime @default(now())
+   684→
+   685→  // Relations
+   686→  taxReport   TaxReport @relation(fields: [taxReportId], references: [id], onDelete: Cascade)
+   687→  portfolioAsset PortfolioAsset @relation(fields: [portfolioAssetId], references: [id], onDelete: Cascade)
+   688→
+   689→  @@map("tax_lots")
+   690→}
+   691→
+   692→enum TaxTerm {
+   693→  SHORT_TERM
+   694→  LONG_TERM
+   695→}
+   696→
+   697→// Dividend Tracking
+   698→model Dividend {
+   699→  id          String   @id @default(cuid())
+   700→  portfolioAssetId String
+   701→  amount      Float
+   702→  currency    String
+   703→  exDate      DateTime
+   704→  paymentDate DateTime?
+   705→  taxWithheld Float?
+   706→  reinvested  Boolean @default(false)
+   707→  createdAt   DateTime @default(now())
+   708→
+   709→  // Relations
+   710→  portfolioAsset PortfolioAsset @relation(fields: [portfolioAssetId], references: [id], onDelete: Cascade)
+   711→
+   712→  @@map("dividends")
+   713→}
+   714→
+   715→// Staking Rewards Tracking
+   716→model StakingReward {
+   717→  id          String   @id @default(cuid())
+   718→  portfolioAssetId String
+   719→  amount      Float
+   720→  currency    String
+   721→  rewardType  StakingRewardType
+   722→  apr         Float?   // Annual percentage rate
+   723→  stakingDuration Int? // Duration in days
+   724→  createdAt   DateTime @default(now())
+   725→
+   726→  // Relations
+   727→  portfolioAsset PortfolioAsset @relation(fields: [portfolioAssetId], references: [id], onDelete: Cascade)
+   728→
+   729→  @@map("staking_rewards")
+   730→}
+   731→
+   732→enum StakingRewardType {
+   733→  STAKING
+   734→  LENDING
+   735→  FARMING
+   736→  LIQUIDITY_MINING
+   737→  GOVERNANCE
+   738→}
+   739→
+   740→// DeFi Integration
+   741→model DeFiPosition {
+   742→  id          String   @id @default(cuid())
+   743→  portfolioId String
+   744→  protocol    String   // Uniswap, Aave, Compound, etc.
+   745→  positionType DeFiPositionType
+   746→  assets      Json     // JSON array of assets in the position
+   747→  value       Float
+   748→  apy         Float?   // Annual percentage yield
+   749→  impermanentLoss Float?
+   750→  healthFactor Float?  // For lending positions
+   751→  liquidationPrice Float?
+   752→  status      DeFiStatus @default(ACTIVE)
+   753→  createdAt   DateTime @default(now())
+   754→  updatedAt   DateTime @updatedAt
+   755→
+   756→  // Relations
+   757→  portfolio   Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+   758→
+   759→  @@map("defi_positions")
+   760→}
+   761→
+   762→enum DeFiPositionType {
+   763→  LENDING
+   764→  BORROWING
+   765→  LIQUIDITY_POOL
+   766→  YIELD_FARMING
+   767→  STAKING
+   768→  GOVERNANCE
+   769→  DERIVATIVES
+   770→}
+   771→
+   772→enum DeFiStatus {
+   773→  ACTIVE
+   774→  INACTIVE
+   775→  LIQUIDATED
+   776→  CLOSED
+   777→}
+   778→
+   779→// NFT Portfolio Support
+   780→model NFT {
+   781→  id          String   @id @default(cuid())
+   782→  portfolioId String
+   783→  tokenId     String
+   784→  contractAddress String
+   785→  name        String?
+   786→  description String?
+   787→  imageUrl    String?
+   788→  collection  String?
+   789→  category    NFTCategory @default(ART)
+   790→  value       Float?
+   791→  purchasePrice Float?
+   792→  purchaseDate DateTime?
+   793→  lastSalePrice Float?
+   794→  lastSaleDate DateTime?
+   795→  royalty     Float?
+   796→  traits      Json?    // NFT traits stored as JSON
+   797→  status      NFTStatus @default(HELD)
+   798→  createdAt   DateTime @default(now())
+   799→  updatedAt   DateTime @updatedAt
+   800→
+   801→  // Relations
+   802→  portfolio   Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+   803→
+   804→  @@map("nfts")
+   805→}
+   806→
+   807→enum NFTCategory {
+   808→  ART
+   809→  COLLECTIBLES
+   810→  GAMING
+   811→  MUSIC
+   812→  PHOTOGRAPHY
+   813→  SPORTS
+   814→  UTILITY
+   815→  VIRTUAL_WORLDS
+   816→  OTHER
+   817→}
+   818→
+   819→enum NFTStatus {
+   820→  HELD
+   821→  LISTED
+   822→  SOLD
+   823→  TRANSFERRED
+   824→}
+   825→
+   826→// Asset Correlation Analysis
+   827→model AssetCorrelation {
+   828→  id          String   @id @default(cuid())
+   829→  portfolioId String
+   830→  asset1Id    String
+   831→  asset2Id    String
+   832→  correlation Float    // Correlation coefficient (-1 to 1)
+   833→  covariance  Float?
+   834→  period      CorrelationPeriod @default(ONE_YEAR)
+   835→  calculatedAt DateTime @default(now())
+   836→
+   837→  // Relations
+   838→  portfolio   Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+   839→  asset1      Asset     @relation("Asset1Correlation", fields: [asset1Id], references: [id], onDelete: Cascade)
+   840→  asset2      Asset     @relation("Asset2Correlation", fields: [asset2Id], references: [id], onDelete: Cascade)
+   841→
+   842→  @@unique([portfolioId, asset1Id, asset2Id, period])
+   843→  @@map("asset_correlations")
+   844→}
+   845→
+   846→enum CorrelationPeriod {
+   847→  ONE_MONTH
+   848→  THREE_MONTHS
+   849→  SIX_MONTHS
+   850→  ONE_YEAR
+   851→  TWO_YEARS
+   852→  FIVE_YEARS
+   853→}
+   854→
+   855→// Performance Attribution Analysis
+   856→model PerformanceAttribution {
+   857→  id          String   @id @default(cuid())
+   858→  portfolioId String
+   859→  date        DateTime @default(now())
+   860→  totalReturn Float
+   861→  assetAllocation Float
+   862→  securitySelection Float
+   863→  currencyEffect Float?
+   864→  otherEffects Float?
+   865→  benchmarkReturn Float?
+   866→  activeReturn Float?
+   867→  createdAt   DateTime @default(now())
+   868→
+   869→  // Relations
+   870→  portfolio   Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+   871→
+   872→  @@unique([portfolioId, date])
+   873→  @@map("performance_attribution")
+   874→}
+   875→
+   876→// Trading Bot Models
+   877→model TradingBot {
+   878→  id            String   @id @default(cuid())
+   879→  userId        String
+   880→  name          String
+   881→  description   String?
+   882→  type          BotType
+   883→  strategy      Json     // Strategy configuration
+   884→  status        BotStatus @default(STOPPED)
+   885→  marketId      String?
+   886→  exchangeAccountId String?
+   887→  config        Json     // Bot configuration parameters
+   888→  performance   Json?    // Performance metrics
+   889→  createdAt     DateTime @default(now())
+   890→  updatedAt     DateTime @updatedAt
+   891→  startedAt     DateTime?
+   892→  stoppedAt     DateTime?
+   893→
+   894→  // Relations
+   895→  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+   896→  trades        Trade[]
+   897→  botExecutions BotExecution[]
+   898→
+   899→  @@map("trading_bots")
+   900→}
+   901→
+   902→enum BotType {
+   903→  GRID
+   904→  DCA
+   905→  MARTINGALE
+   906→  ARBITRAGE
+   907→  MARKET_MAKING
+   908→  TREND_FOLLOWING
+   909→  MEAN_REVERSION
+   910→  CUSTOM
+   911→}
+   912→
+   913→enum BotStatus {
+   914→  STOPPED
+   915→  RUNNING
+   916→  PAUSED
+   917→  ERROR
+   918→  ARCHIVED
+   919→}
+   920→
+   921→model BotExecution {
+   922→  id          String   @id @default(cuid())
+   923→  botId       String
+   924→  action      String   // START, STOP, PAUSE, RESUME, TRADE
+   925→  details     Json     // Execution details
+   926→  status      ExecutionStatus @default(SUCCESS)
+   927→  error       String?
+   928→  createdAt   DateTime @default(now())
+   929→
+   930→  // Relations
+   931→  bot         TradingBot @relation(fields: [botId], references: [id], onDelete: Cascade)
+   932→
+   933→  @@map("bot_executions")
+   934→}
+   935→
+   936→enum ExecutionStatus {
+   937→  SUCCESS
+   938→  FAILED
+   939→  PENDING
+   940→}
+   941→
+   942→// Market Data Models
+   943→model MarketData {
+   944→  id          String   @id @default(cuid())
+   945→  marketId    String
+   946→  timestamp   DateTime @default(now())
+   947→  open        Float
+   948→  high        Float
+   949→  low         Float
+   950→  close       Float
+   951→  volume      Float
+   952→  quoteVolume Float?
+   953→  tradesCount Int?
+   954→
+   955→  // Relations
+   956→  market      Market @relation(fields: [marketId], references: [id], onDelete: Cascade)
+   957→
+   958→  @@unique([marketId, timestamp])
+   959→  @@map("market_data")
+   960→}
+   961→
+   962→// NextAuth.js Models (if using NextAuth with database)
+   963→model Account {
+   964→  id                String  @id @default(cuid())
+   965→  userId            String
+   966→  type              String
+   967→  provider          String
+   968→  providerAccountId String
+   969→  refresh_token     String?
+   970→  access_token      String?
+   971→  expires_at        Int?
+   972→  token_type        String?
+   973→  scope             String?
+   974→  id_token          String?
+   975→  session_state     String?
+   976→
+   977→  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+   978→
+   979→  @@unique([provider, providerAccountId])
+   980→  @@map("accounts")
+   981→}
+   982→
+   983→model Session {
+   984→  id           String   @id @default(cuid())
+   985→  sessionToken String   @unique
+   986→  userId       String
+   987→  expires      DateTime
+   988→  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+   989→
+   990→  @@map("sessions")
+   991→}
+   992→
+   993→model VerificationToken {
+   994→  identifier String
+   995→  token      String   @unique
+   996→  expires    DateTime
+   997→
+   998→  @@unique([identifier, token])
+   999→  @@map("verification_tokens")
+  1000→}
+  1001→
+  1002→// Blog Models
+  1003→model BlogPost {
+  1004→  id          String   @id @default(cuid())
+  1005→  title       String
+  1006→  slug        String   @unique
+  1007→  content     String   // HTML content
+  1008→  excerpt     String?  // Short summary
+  1009→  featuredImage String? // URL to featured image
+  1010→  status      PostStatus @default(DRAFT)
+  1011→  publishedAt DateTime?
+  1012→  authorId    String
+  1013→  categoryId  String?
+  1014→  tags        Json?     // Array of tags stored as JSON
+  1015→  seoTitle    String?
+  1016→  seoDescription String?
+  1017→  viewCount   Int      @default(0)
+  1018→  likeCount   Int      @default(0)
+  1019→  createdAt   DateTime @default(now())
+  1020→  updatedAt   DateTime @updatedAt
+  1021→
+  1022→  // Relations
+  1023→  author      User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  1024→  category    BlogCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  1025→  comments    BlogComment[]
+  1026→
+  1027→  @@map("blog_posts")
+  1028→}
+  1029→
+  1030→enum PostStatus {
+  1031→  DRAFT
+  1032→  PUBLISHED
+  1033→  ARCHIVED
+  1034→}
+  1035→
+  1036→model BlogCategory {
+  1037→  id          String   @id @default(cuid())
+  1038→  name        String   @unique
+  1039→  slug        String   @unique
+  1040→  description String?
+  1041→  color       String?  // Hex color for UI
+  1042→  createdAt   DateTime @default(now())
+  1043→  updatedAt   DateTime @updatedAt
+  1044→
+  1045→  // Relations
+  1046→  posts       BlogPost[]
+  1047→
+  1048→  @@map("blog_categories")
+  1049→}
+  1050→
+  1051→model BlogComment {
+  1052→  id          String   @id @default(cuid())
+  1053→  postId      String
+  1054→  authorId    String?
+  1055→  guestName   String?
+  1056→  guestEmail  String?
+  1057→  content     String
+  1058→  status      CommentStatus @default(PENDING)
+  1059→  parentId    String?  // For nested comments
+  1060→  createdAt   DateTime @default(now())
+  1061→  updatedAt   DateTime @updatedAt
+  1062→
+  1063→  // Relations
+  1064→  post        BlogPost   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  1065→  author      User?      @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  1066→  parent      BlogComment? @relation("CommentReplies", fields: [parentId], references: [id], onDelete: SetNull)
+  1067→  replies     BlogComment[] @relation("CommentReplies")
+  1068→
+  1069→  @@map("blog_comments")
+  1070→}
+  1071→
+  1072→enum CommentStatus {
+  1073→  PENDING
+  1074→  APPROVED
+  1075→  REJECTED
+  1076→  SPAM
+  1077→}
+  1078→
+  1079→// Additional models for API compatibility
+  1080→
+  1081→model Comment {
+  1082→  id          String   @id @default(cuid())
+  1083→  postId      String
+  1084→  authorId    String?
+  1085→  guestName   String?
+  1086→  guestEmail  String?
+  1087→  content     String
+  1088→  status      CommentStatus @default(PENDING)
+  1089→  parentId    String?  // For nested comments
+  1090→  createdAt   DateTime @default(now())
+  1091→  updatedAt   DateTime @updatedAt
+  1092→
+  1093→  // Relations
+  1094→  post        Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  1095→  author      User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  1096→  parent      Comment? @relation("CommentReplies", fields: [parentId], references: [id], onDelete: SetNull)
+  1097→  replies     Comment[] @relation("CommentReplies")
+  1098→
+  1099→  @@map("comments")
+  1100→}
+  1101→
+  1102→model Post {
+  1103→  id          String   @id @default(cuid())
+  1104→  title       String
+  1105→  slug        String   @unique
+  1106→  content     String
+  1107→  excerpt     String?
+  1108→  featuredImage String?
+  1109→  authorId    String
+  1110→  status      PostStatus @default(DRAFT)
+  1111→  publishedAt DateTime?
+  1112→  createdAt   DateTime @default(now())
+  1113→  updatedAt   DateTime @updatedAt
+  1114→
+  1115→  // Relations
+  1116→  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  1117→  comments    Comment[]
+  1118→
+  1119→  @@map("posts")
+  1120→}
+  1121→
+  1122→model Webhook {
+  1123→  id          String   @id @default(cuid())
+  1124→  userId      String
+  1125→  name        String
+  1126→  url         String
+  1127→  secret      String?
+  1128→  events      String   // JSON array of event types
+  1129→  status      WebhookStatus @default(ACTIVE)
+  1130→  lastTrigger DateTime?
+  1131→  createdAt   DateTime @default(now())
+  1132→  updatedAt   DateTime @updatedAt
+  1133→
+  1134→  // Relations
+  1135→  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  1136→  webhookEvents WebhookEvent[]
+  1137→
+  1138→  @@map("webhooks")
+  1139→}
+  1140→
+  1141→enum WebhookStatus {
+  1142→  ACTIVE
+  1143→  INACTIVE
+  1144→  ERROR
+  1145→}
+  1146→
+  1147→model WebhookEvent {
+  1148→  id          String   @id @default(cuid())
+  1149→  webhookId   String
+  1150→  eventType   String
+  1151→  payload     Json
+  1152→  response    Json?
+  1153→  status      WebhookEventStatus @default(PENDING)
+  1154→  attempts    Int      @default(0)
+  1155→  nextAttempt DateTime?
+  1156→  createdAt   DateTime @default(now())
+  1157→  updatedAt   DateTime @updatedAt
+  1158→
+  1159→  // Relations
+  1160→  webhook     Webhook  @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+  1161→
+  1162→  @@map("webhook_events")
+  1163→}
+  1164→
+  1165→enum WebhookEventStatus {
+  1166→  PENDING
+  1167→  SENT
+  1168→  FAILED
+  1169→  RETRYING
+  1170→}
+  1171→
+  1172→model Page {
+  1173→  id          String   @id @default(cuid())
+  1174→  title       String
+  1175→  slug        String   @unique
+  1176→  content     String
+  1177→  excerpt     String?
+  1178→  featuredImage String?
+  1179→  authorId    String
+  1180→  status      PageStatus @default(DRAFT)
+  1181→  publishedAt DateTime?
+  1182→  sortOrder   Int      @default(0)
+  1183→  metadata    Json?
+  1184→  createdAt   DateTime @default(now())
+  1185→  updatedAt   DateTime @updatedAt
+  1186→
+  1187→  // Relations
+  1188→  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  1189→
+  1190→  @@map("pages")
+  1191→}
+  1192→
+  1193→enum PageStatus {
+  1194→  DRAFT
+  1195→  PUBLISHED
+  1196→  ARCHIVED
+  1197→}
+  1198→
+  1199→model SessionBlacklist {
+  1200→  id          String   @id @default(cuid())
+  1201→  sessionId   String   @unique
+  1202→  invalidatedAt DateTime @default(now())
+  1203→  reason      String?
+  1204→  createdAt   DateTime @default(now())
+  1205→
+  1206→  @@map("session_blacklists")
+  1207→}
+  1208→
+  1209→model AuditLog {
+  1210→  id          String   @id @default(cuid())
+  1211→  userId      String?
+  1212→  action      String
+  1213→  category    String
+  1214→  severity    String
+  1215→  ipAddress   String?
+  1216→  userAgent   String?
+  1217→  details     Json?
+  1218→  timestamp   DateTime @default(now())
+  1219→
+  1220→  // Relations
+  1221→  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  1222→
+  1223→  @@map("audit_logs")
+  1224→}
+  1225→
+  1226→// Push Notification Models
+  1227→model PushSubscription {
+  1228→  id            String   @id @default(cuid())
+  1229→  userId        String
+  1230→  endpoint      String
+  1231→  keys          Json     // p256dh and auth keys
+  1232→  deviceInfo    Json?    // platform, userAgent, model, osVersion
+  1233→  isActive      Boolean  @default(true)
+  1234→  lastUsedAt    DateTime @default(now())
+  1235→  unsubscribedAt DateTime?
+  1236→  createdAt     DateTime @default(now())
+  1237→  updatedAt     DateTime @updatedAt
+  1238→
+  1239→  // Relations
+  1240→  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  1241→
+  1242→  @@unique([userId, endpoint])
+  1243→  @@map("push_subscriptions")
+  1244→}
+  1245→
+  1246→model NotificationPreferences {
+  1247→  id            String   @id @default(cuid())
+  1248→  userId        String   @unique
+  1249→  priceAlerts   Boolean  @default(true)
+  1250→  tradeExecutions Boolean @default(true)
+  1251→  socialUpdates Boolean  @default(true)
+  1252→  strategyUpdates Boolean @default(true)
+  1253→  marketNews    Boolean  @default(true)
+  1254→  systemNotifications Boolean @default(true)
+  1255→  quietHours    Json?    // enabled, startTime, endTime
+  1256→  createdAt     DateTime @default(now())
+  1257→  updatedAt     DateTime @updatedAt
+  1258→
+  1259→  // Relations
+  1260→  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  1261→
+  1262→  @@map("notification_preferences")
+  1263→}
+  1264→
+  1265→model Notification {
+  1266→  id            String   @id @default(cuid())
+  1267→  userId        String
+  1268→  title         String
+  1269→  message       String
+  1270→  type          NotificationType
+  1271→  priority      NotificationPriority @default(NORMAL)
+  1272→  data          Json?
+  1273→  status        NotificationStatus @default(UNREAD)
+  1274→  readAt        DateTime?
+  1275→  createdAt     DateTime @default(now())
+  1276→  updatedAt     DateTime @updatedAt
+  1277→
+  1278→  // Relations
+  1279→  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  1280→
+  1281→  @@map("notifications")
+  1282→}
+  1283→
+  1284→enum NotificationType {
+  1285→  INFO
+  1286→  WARNING
+  1287→  ERROR
+  1288→  SUCCESS
+  1289→  TRADE
+  1290→  SYSTEM
+  1291→  SECURITY
+  1292→  BILLING
+  1293→  MARKET
+  1294→  PRICE_ALERT
+  1295→  TRADE_EXECUTION
+  1296→  SOCIAL_UPDATE
+  1297→  STRATEGY_UPDATE
+  1298→  MARKET_NEWS
+  1299→}
+  1300→
+  1301→enum NotificationPriority {
+  1302→  LOW
+  1303→  NORMAL
+  1304→  HIGH
+  1305→  URGENT
+  1306→}
+  1307→
+  1308→enum NotificationStatus {
+  1309→  UNREAD
+  1310→  READ
+  1311→  ARCHIVED
+  1312→  SENT
+  1313→  DELIVERED
+  1314→  FAILED
+  1315→}
+  1316→
+  1317→// Offline Sync Models
+  1318→model SyncDevice {
+  1319→  id            String   @id @default(cuid())
+  1320→  userId        String
+  1321→  deviceId      String   @unique
+  1322→  platform      String   // web, ios, android
+  1323→  version       String
+  1324→  model         String?
+  1325→  isActive      Boolean  @default(true)
+  1326→  registeredAt  DateTime @default(now())
+  1327→  lastSeenAt    DateTime?
+  1328→  lastSyncAt    DateTime?
+  1329→  createdAt     DateTime @default(now())
+  1330→  updatedAt     DateTime @updatedAt
+  1331→
+  1332→  // Relations
+  1333→  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  1334→  syncChanges   SyncChange[]
+  1335→  syncStatus    SyncStatus?
+  1336→
+  1337→  @@map("sync_devices")
+  1338→}
+  1339→
+  1340→model SyncStatus {
+  1341→  id            String   @id @default(cuid())
+  1342→  userId        String   @unique
+  1343→  deviceId      String?  @unique
+  1344→  lastSyncAt    DateTime?
+  1345→  status        String   // pending, in_progress, completed, failed
+  1346→  lastError     String?
+  1347→  createdAt     DateTime @default(now())
+  1348→  updatedAt     DateTime @updatedAt
+  1349→
+  1350→  // Relations
+  1351→  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  1352→  device        SyncDevice? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+  1353→
+  1354→  @@map("sync_statuses")
+  1355→}
+  1356→
+  1357→model SyncChange {
+  1358→  id            String   @id @default(cuid())
+  1359→  userId        String
+  1360→  deviceId      String
+  1361→  entityType    String   // trade, portfolio, watchlist, strategy, settings
+  1362→  entityId      String
+  1363→  action        String   // create, update, delete
+  1364→  data          Json
+  1365→  status        String   // pending, completed, failed
+  1366→  error         String?
+  1367→  createdAt     DateTime @default(now())
+  1368→  updatedAt     DateTime @updatedAt
+  1369→
+  1370→  // Relations
+  1371→  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  1372→  device        SyncDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  1373→
+  1374→  @@map("sync_changes")
+  1375→}
+  1376→
+  1377→model SyncConflict {
+  1378→  id            String   @id @default(cuid())
+  1379→  userId        String
+  1380→  entityType    String
+  1381→  entityId      String
+  1382→  clientData    Json
+  1383→  serverData    Json
+  1384→  clientTimestamp DateTime
+  1385→  serverTimestamp DateTime
+  1386→  status        String   // pending, resolved
+  1387→  resolvedAt    DateTime?
+  1388→  resolvedBy    String?
+  1389→  resolution    String?  // server_wins, client_wins, merge, manual
+  1390→  resolvedData  Json?
+  1391→  createdAt     DateTime @default(now())
+  1392→
+  1393→  // Relations
+  1394→  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  1395→
+  1396→  @@map("sync_conflicts")
+  1397→}
+  1398→
+  1399→// Subscription Management Models
+  1400→model SubscriptionPlan {
+  1401→  id                  String   @id @default(cuid())
+  1402→  name                String
+  1403→  description         String
+  1404→  price               Float
+  1405→  currency            String   @default("USD")
+  1406→  interval            String   // day, week, month, year
+  1407→  intervalCount       Int      @default(1)
+  1408→  trialPeriodDays     Int?
+  1409→  features            Json     // Array of feature strings
+  1410→  metadata            Json?
+  1411→  isActive            Boolean  @default(true)
+  1412→  sortOrder           Int      @default(0)
+  1413→  stripeProductId     String?
+  1414→  stripePriceId       String?
+  1415→  createdAt           DateTime @default(now())
+  1416→  updatedAt           DateTime @updatedAt
+  1417→
+  1418→  // Relations
+  1419→  subscriptions       Subscription[]
+  1420→
+  1421→  @@map("subscription_plans")
+  1422→}
+  1423→
+  1424→model AccessRule {
+  1425→  id                  String   @id @default(cuid())
+  1426→  userId              String
+  1427→  resource            String
+  1428→  action              String
+  1429→  conditions          Json?
+  1430→  grantedBy           String?
+  1431→  expiresAt           DateTime?
+  1432→  createdAt           DateTime @default(now())
+  1433→  updatedAt           DateTime @updatedAt
+  1434→
+  1435→  // Relations
+  1436→  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  1437→
+  1438→  @@map("access_rules")
+  1439→}
+  1440→
+  1441→model UsageTracking {
+  1442→  id                  String   @id @default(cuid())
+  1443→  userId              String
+  1444→  resource            String
+  1445→  action              String
+  1446→  timestamp           DateTime @default(now())
+  1447→  metadata            Json?
+  1448→  ipAddress           String?
+  1449→  userAgent           String?
+  1450→
+  1451→  // Relations
+  1452→  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  1453→
+  1454→  @@map("usage_tracking")
+  1455→}
+  1456→
+  1457→// Strategy Marketplace Models
+  1458→model StrategyListing {
+  1459→  id                  String   @id @default(cuid())
+  1460→  sellerId            String
+  1461→  name                String
+  1462→  description         String
+  1463→  category            String
+  1464→  tags                Json?
+  1465→  price               Float
+  1466→  currency            String   @default("USD")
+  1467→  licenseType         String   // perpetual, subscription, rental, free
+  1468→  licenseDuration     Int?     // in days
+  1469→  maxCopies           Int      @default(-1) // -1 for unlimited
+  1470→  strategyData        Json     // entry/exit conditions, risk management, etc.
+  1471→  requirements        Json?    // min capital, exchanges, assets, etc.
+  1472→  media               Json?    // images, videos, documents
+  1473→  isPublic            Boolean  @default(true)
+  1474→  allowModifications  Boolean  @default(false)
+  1475→  revenueShare        Float    @default(0) // percentage for marketplace
+  1476→  status              String   @default("draft") // draft, pending_review, published, rejected, archived
+  1477→  averageRating       Float?
+  1478→  totalReviews        Int      @default(0)
+  1479→  createdAt           DateTime @default(now())
+  1480→  updatedAt           DateTime @updatedAt
+  1481→
+  1482→  // Relations
+  1483→  seller              User     @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  1484→  purchases           StrategyPurchase[]
+  1485→  reviews             StrategyReview[]
+  1486→  licenses            StrategyLicense[]
+  1487→  revenueShares       RevenueShare[]
+  1488→
+  1489→  @@map("strategy_listings")
+  1490→}
+  1491→
+  1492→model StrategyPurchase {
+  1493→  id                  String   @id @default(cuid())
+  1494→  strategyId          String
+  1495→  buyerId             String
+  1496→  sellerId            String
+  1497→  amount              Float
+  1498→  currency            String
+  1499→  licenseType         String
+  1500→  duration            Int?     // for subscription/rental
+  1501→  status              String   @default("pending") // pending, completed, failed, refunded
+  1502→  completedAt         DateTime?
+  1503→  refundedAt          DateTime?
+  1504→  createdAt           DateTime @default(now())
+  1505→  updatedAt           DateTime @updatedAt
+  1506→
+  1507→  // Relations
+  1508→  strategy            StrategyListing @relation(fields: [strategyId], references: [id], onDelete: Cascade)
+  1509→  buyer               User            @relation("StrategyPurchaseBuyer", fields: [buyerId], references: [id], onDelete: Cascade)
+  1510→  seller              User            @relation("StrategyPurchaseSeller", fields: [sellerId], references: [id], onDelete: Cascade)
+  1511→  license             StrategyLicense?
+  1512→  refund              StrategyRefund?
+  1513→  revenueShare        RevenueShare?
+  1514→
+  1515→  @@map("strategy_purchases")
+  1516→}
+  1517→
+  1518→model StrategyReview {
+  1519→  id                  String   @id @default(cuid())
+  1520→  strategyId          String
+  1521→  userId              String
+  1522→  rating              Int      // 1-5
+  1523→  title               String
+  1524→  content             String
+  1525→  performance         Int?     // 1-5
+  1526→  easeOfUse           Int?     // 1-5
+  1527→  support             Int?     // 1-5
+  1528→  valueForMoney       Int?     // 1-5
+  1529→  createdAt           DateTime @default(now())
+  1530→  updatedAt           DateTime @updatedAt
+  1531→
+  1532→  // Relations
+  1533→  strategy            StrategyListing @relation(fields: [strategyId], references: [id], onDelete: Cascade)
+  1534→  user                User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  1535→
+  1536→  @@unique([strategyId, userId])
+  1537→  @@map("strategy_reviews")
+  1538→}
+  1539→
+  1540→model StrategyLicense {
+  1541→  id                  String   @id @default(cuid())
+  1542→  strategyId          String
+  1543→  userId              String
+  1544→  type                String   // perpetual, subscription, rental, trial
+  1545→  duration            Int?     // in days
+  1546→  maxUsage            Int      @default(-1) // -1 for unlimited
+  1547→  allowedModifications Boolean  @default(false)
+  1548→  allowedRedistribution Boolean @default(false)
+  1549→  status              String   @default("active") // active, expired, suspended, revoked
+  1550→  expiresAt           DateTime?
+  1551→  purchaseId          String?  @unique
+  1552→  metadata            Json?
+  1553→  createdAt           DateTime @default(now())
+  1554→  updatedAt           DateTime @updatedAt
+  1555→
+  1556→  // Relations
+  1557→  strategy            StrategyListing @relation(fields: [strategyId], references: [id], onDelete: Cascade)
+  1558→  user                User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  1559→  purchase            StrategyPurchase? @relation(fields: [purchaseId], references: [id], onDelete: SetNull)
+  1560→
+  1561→  @@map("strategy_licenses")
+  1562→}
+  1563→
+  1564→model StrategyRefund {
+  1565→  id                  String   @id @default(cuid())
+  1566→  purchaseId          String   @unique
+  1567→  userId              String
+  1568→  amount              Float
+  1569→  currency            String
+  1570→  reason              String
+  1571→  status              String   @default("pending") // pending, approved, rejected
+  1572→  processedAt         DateTime?
+  1573→  processedBy         String?
+  1574→  createdAt           DateTime @default(now())
+  1575→  updatedAt           DateTime @updatedAt
+  1576→
+  1577→  // Relations
+  1578→  purchase            StrategyPurchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  1579→  user                User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  1580→
+  1581→  @@map("strategy_refunds")
+  1582→}
+  1583→
+  1584→model RevenueShare {
+  1585→  id                  String   @id @default(cuid())
+  1586→  strategyId          String
+  1587→  purchaseId          String?  @unique
+  1588→  sellerId            String
+  1589→  amount              Float
+  1590→  platformAmount      Float
+  1591→  percentage          Float
+  1592→  status              String   @default("pending") // pending, paid, failed
+  1593→  paidAt              DateTime?
+  1594→  createdAt           DateTime @default(now())
+  1595→  updatedAt           DateTime @updatedAt
+  1596→
+  1597→  // Relations
+  1598→  strategy            StrategyListing @relation(fields: [strategyId], references: [id], onDelete: Cascade)
+  1599→  purchase            StrategyPurchase? @relation(fields: [purchaseId], references: [id], onDelete: SetNull)
+  1600→  seller              User            @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  1601→
+  1602→  @@map("revenue_shares")
+  1603→}
+  1604→
+  1605→// Institutional Features Models
+  1606→model ApiKey {
+  1607→  id                  String   @id @default(cuid())
+  1608→  userId              String
+  1609→  name                String
+  1610→  description         String?
+  1611→  apiKey              String   @unique
+  1612→  apiSecret           String
+  1613→  permissions         Json     // Array of permission strings
+  1614→  rateLimit           Json     // Rate limit configuration
+  1615→  ipWhitelist         Json?    // Array of allowed IPs
+  1616→  allowedEndpoints    Json?    // Array of allowed endpoints
+  1617→  isActive            Boolean  @default(true)
+  1618→  expiresAt           DateTime?
+  1619→  lastUsedAt          DateTime?
+  1620→  usageCount          Int      @default(0)
+  1621→  revokedAt           DateTime?
+  1622→  revokeReason        String?
+  1623→  rotatedAt           DateTime?
+  1624→  metadata            Json?
+  1625→  createdAt           DateTime @default(now())
+  1626→  updatedAt           DateTime @updatedAt
+  1627→
+  1628→  // Relations
+  1629→  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  1630→  apiUsage            ApiUsage[]
+  1631→
+  1632→  @@map("api_keys")
+  1633→}
+  1634→
+  1635→model ApiUsage {
+  1636→  id                  String   @id @default(cuid())
+  1637→  userId              String
+  1638→  apiKeyId            String
+  1639→  endpoint            String
+  1640→  method              String
+  1641→  statusCode          Int
+  1642→  responseTime        Float    // in milliseconds
+  1643→  requestSize         Float?   // in bytes
+  1644→  responseSize        Float?   // in bytes
+  1645→  userAgent           String?
+  1646→  ipAddress           String?
+  1647→  metadata            Json?
+  1648→  timestamp           DateTime @default(now())
+  1649→
+  1650→  // Relations
+  1651→  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  1652→  apiKey              ApiKey   @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
+  1653→
+  1654→  @@map("api_usage")
+  1655→}
+  1656→
+  1657→model WhiteLabelConfig {
+  1658→  id                  String   @id @default(cuid())
+  1659→  userId              String
+  1660→  companyName         String
+  1661→  domain              String   @unique
+  1662→  branding            Json     // Logo, colors, fonts
+  1663→  customization       Json     // Feature toggles, restrictions
+  1664→  emailConfiguration  Json?    // Email settings
+  1665→  webhookConfiguration Json?   // Webhook settings
+  1666→  status              String   @default("active") // active, inactive, suspended
+  1667→  customDNS           Json?    // Custom DNS settings
+  1668→  sslCertificate      Json?    // SSL certificate info
+  1669→  analyticsConfig     Json?    // Analytics configuration
+  1670→  createdAt           DateTime @default(now())
+  1671→  updatedAt           DateTime @updatedAt
+  1672→
+  1673→  // Relations
+  1674→  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  1675→
+  1676→  @@map("white_label_configs")
+  1677→}
+  1678→
+  1679→model WebhookLog {
+  1680→  id                  String   @id @default(cuid())
+  1681→  userId              String
+  1682→  url                 String
+  1683→  event               String
+  1684→  payload             Json
+  1685→  response            Json
+  1686→  status              String   // success, failed, retry
+  1687→  retryCount          Int      @default(0)
+  1688→  nextRetryAt         DateTime?
+  1689→  errorMessage        String?
+  1690→  createdAt           DateTime @default(now())
+  1691→  updatedAt           DateTime @updatedAt
+  1692→
+  1693→  // Relations
+  1694→  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  1695→
+  1696→  @@map("webhook_logs")
+  1697→}

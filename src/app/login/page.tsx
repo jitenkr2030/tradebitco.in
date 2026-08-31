@@ -161,8 +161,8 @@ export default function LoginPage() {
               <TrendingUp className="h-6 w-6" />
             </div>
           </div>
-          <h1 className="text-2xl font-bold">Botfolio</h1>
-          <p className="text-muted-foreground">Smart Trading Platform</p>
+          <h1 className="text-2xl font-bold">TradeBitcoin</h1>
+          <p className="text-muted-foreground">Advanced Crypto Trading Platform</p>
         </div>
 
         {/* Login/Register Card */}
@@ -264,7 +264,7 @@ export default function LoginPage() {
               <CardHeader>
                 <CardTitle>Create account</CardTitle>
                 <CardDescription>
-                  Join Botfolio and start smart trading
+                  Join TradeBitcoin and start smart trading
                 </CardDescription>
               </CardHeader>
               <CardContent>

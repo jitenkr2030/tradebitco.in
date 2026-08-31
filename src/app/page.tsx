@@ -87,12 +87,16 @@ export default function HomePage() {
             </div>
             
             <div className="flex items-center space-x-4">
-              <Button variant="ghost" className="text-gray-300 hover:text-white">
-                Sign In
-              </Button>
-              <Button className="bg-blue-600 hover:bg-blue-700">
-                Get Started
-              </Button>
+              <Link href="/login">
+                <Button variant="ghost" className="text-gray-300 hover:text-white">
+                  Sign In
+                </Button>
+              </Link>
+              <Link href="/login">
+                <Button className="bg-blue-600 hover:bg-blue-700">
+                  Get Started
+                </Button>
+              </Link>
             </div>
           </div>
         </div>
@@ -189,14 +193,18 @@ export default function HomePage() {
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-8">
-              <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-4 h-auto group">
-                Start Trading Free
-                <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
-              </Button>
-              <Button size="lg" variant="outline" className="text-lg px-8 py-4 h-auto border-gray-600 hover:border-gray-500">
-                <Play className="mr-2 h-5 w-5" />
-                Watch Demo
-              </Button>
+              <Link href="/login">
+                <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-4 h-auto group">
+                  Start Trading Free
+                  <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                </Button>
+              </Link>
+              <a href="#demo">
+                <Button size="lg" variant="outline" className="text-lg px-8 py-4 h-auto border-gray-600 hover:border-gray-500">
+                  <Play className="mr-2 h-5 w-5" />
+                  Watch Demo
+                </Button>
+              </a>
             </div>
 
             {/* PROMINENT Mobile App Download Button */}
@@ -1169,9 +1177,11 @@ export default function HomePage() {
                     Email support
                   </li>
                 </ul>
-                <Button variant="outline" className="w-full border-gray-600 hover:border-gray-500">
-                  Get Started
-                </Button>
+                <Link href="/login" className="block">
+                  <Button variant="outline" className="w-full border-gray-600 hover:border-gray-500">
+                    Get Started
+                  </Button>
+                </Link>
               </CardContent>
             </Card>
 
@@ -1224,9 +1234,11 @@ export default function HomePage() {
                     Priority support
                   </li>
                 </ul>
-                <Button className="w-full bg-orange-500 hover:bg-orange-600">
-                  Start Free Trial
-                </Button>
+                <Link href="/login" className="block">
+                  <Button className="w-full bg-orange-500 hover:bg-orange-600">
+                    Start Free Trial
+                  </Button>
+                </Link>
               </CardContent>
             </Card>
 
@@ -1274,9 +1286,11 @@ export default function HomePage() {
                     15+ exchanges
                   </li>
                 </ul>
-                <Button variant="outline" className="w-full border-gray-600 hover:border-gray-500">
-                  Contact Sales
-                </Button>
+                <Link href="/contact" className="block">
+                  <Button variant="outline" className="w-full border-gray-600 hover:border-gray-500">
+                    Contact Sales
+                  </Button>
+                </Link>
               </CardContent>
             </Card>
           </div>
@@ -1311,13 +1325,17 @@ export default function HomePage() {
               Start your free 14-day trial today. No credit card required. Cancel anytime.
             </p>
             <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
-              <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-4 h-auto group">
-                Start Free Trial
-                <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
-              </Button>
-              <Button size="lg" variant="outline" className="text-lg px-8 py-4 h-auto border-gray-600 hover:border-gray-500">
-                Schedule Demo
-              </Button>
+              <Link href="/login">
+                <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-4 h-auto group">
+                  Start Free Trial
+                  <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                </Button>
+              </Link>
+              <Link href="/contact">
+                <Button size="lg" variant="outline" className="text-lg px-8 py-4 h-auto border-gray-600 hover:border-gray-500">
+                  Schedule Demo
+                </Button>
+              </Link>
             </div>
             
             <div className="mt-12 flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-8 text-gray-400">
@@ -1361,13 +1379,13 @@ export default function HomePage() {
                 <li><Link href="#pricing" className="hover:text-white transition-colors">Pricing</Link></li>
                 <li><Link href="#demo" className="hover:text-white transition-colors">Demo</Link></li>
                 <li className="relative group">
-                  <Link href="/api" className="hover:text-white transition-colors flex items-center">
+                  <Link href="/api-page" className="hover:text-white transition-colors flex items-center">
                     API
                     <ChevronDown className="ml-1 h-4 w-4" />
                   </Link>
                   <div className="absolute left-0 mt-2 w-64 bg-gray-800 border border-gray-700 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
                     <div className="p-2">
-                      <Link href="/api" className="block px-3 py-2 text-sm text-gray-300 hover:bg-gray-700 hover:text-white rounded">
+                      <Link href="/api-page" className="block px-3 py-2 text-sm text-gray-300 hover:bg-gray-700 hover:text-white rounded">
                         API Overview
                       </Link>
                       <Link href="/swagger" className="block px-3 py-2 text-sm text-gray-300 hover:bg-gray-700 hover:text-white rounded">
@@ -1403,8 +1421,8 @@ export default function HomePage() {
               <ul className="space-y-2 text-gray-400 text-sm">
                 <li><Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
                 <li><Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link></li>
-                <li><Link href="/security" className="hover:text-white transition-colors">Security</Link></li>
-                <li><Link href="/compliance" className="hover:text-white transition-colors">Compliance</Link></li>
+                <li><Link href="/features" className="hover:text-white transition-colors">Security</Link></li>
+                <li><Link href="/terms" className="hover:text-white transition-colors">Compliance</Link></li>
               </ul>
             </div>
           </div>

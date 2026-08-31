@@ -1,0 +1,1435 @@
+     1→'use client'
+     2→
+     3→import { useState, useEffect } from 'react'
+     4→import { Button } from '@/components/ui/button'
+     5→import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+     6→import { Badge } from '@/components/ui/badge'
+     7→import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+     8→import { 
+     9→  ArrowRight, 
+    10→  TrendingUp, 
+    11→  Shield, 
+    12→  Zap, 
+    13→  BarChart3, 
+    14→  Bot, 
+    15→  Users, 
+    16→  DollarSign, 
+    17→  Crown,
+    18→  Star,
+    19→  CheckCircle,
+    20→  Play,
+    21→  ChevronDown,
+    22→  Sparkles,
+    23→  Target,
+    24→  Globe,
+    25→  Lock,
+    26→  Rocket,
+    27→  Award,
+    28→  Heart,
+    29→  MessageSquare,
+    30→  TrendingDown,
+    31→  Activity,
+    32→  Database,
+    33→  Code,
+    34→  Smartphone,
+    35→  Monitor,
+    36→  Download,
+    37→  Twitter,
+    38→  Linkedin,
+    39→  Github,
+    40→  Settings
+    41→} from 'lucide-react'
+    42→import Link from 'next/link'
+    43→import PWAInstallPrompt from '@/components/pwa/pwa-install-prompt'
+    44→
+    45→export default function HomePage() {
+    46→  const [mounted, setMounted] = useState(false)
+    47→  const [activeTab, setActiveTab] = useState('bots')
+    48→  const [isScrolled, setIsScrolled] = useState(false)
+    49→
+    50→  useEffect(() => {
+    51→    setMounted(true)
+    52→    
+    53→    const handleScroll = () => {
+    54→      setIsScrolled(window.scrollY > 50)
+    55→    }
+    56→    
+    57→    window.addEventListener('scroll', handleScroll)
+    58→    return () => window.removeEventListener('scroll', handleScroll)
+    59→  }, [])
+    60→
+    61→  if (!mounted) return null
+    62→
+    63→  return (
+    64→    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-blue-950 to-gray-900">
+    65→      {/* Navigation */}
+    66→      <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${
+    67→        isScrolled ? 'bg-gray-900/95 backdrop-blur-md border-b border-gray-800' : 'bg-transparent'
+    68→      }`}>
+    69→        <div className="container mx-auto px-4 py-4">
+    70→          <div className="flex items-center justify-between">
+    71→            <div className="flex items-center space-x-2">
+    72→              <div className="h-8 w-8 bg-blue-600 rounded-lg flex items-center justify-center">
+    73→                <BarChart3 className="h-5 w-5 text-white" />
+    74→              </div>
+    75→              <span className="text-white font-bold text-xl">TradeBitcoin</span>
+    76→            </div>
+    77→            
+    78→            <div className="hidden md:flex items-center space-x-8">
+    79→              <Link href="#features" className="text-gray-300 hover:text-white transition-colors">Features</Link>
+    80→              <Link href="#pricing" className="text-gray-300 hover:text-white transition-colors">Pricing</Link>
+    81→              <Link href="/mobile" className="text-green-400 hover:text-green-300 transition-colors font-semibold">
+    82→                <Smartphone className="inline h-4 w-4 mr-1" />
+    83→                Mobile App
+    84→              </Link>
+    85→              <Link href="#demo" className="text-gray-300 hover:text-white transition-colors">Demo</Link>
+    86→              <Link href="#testimonials" className="text-gray-300 hover:text-white transition-colors">Reviews</Link>
+    87→            </div>
+    88→            
+    89→            <div className="flex items-center space-x-4">
+    90→              <Button variant="ghost" className="text-gray-300 hover:text-white">
+    91→                Sign In
+    92→              </Button>
+    93→              <Button className="bg-blue-600 hover:bg-blue-700">
+    94→                Get Started
+    95→              </Button>
+    96→            </div>
+    97→          </div>
+    98→        </div>
+    99→      </nav>
+   100→
+   101→      {/* Mobile App Banner - ENHANCED */}
+   102→      <div className="bg-gradient-to-r from-green-600 to-blue-600 py-4 shadow-lg">
+   103→        <div className="container mx-auto px-4">
+   104→          <div className="flex flex-col sm:flex-row items-center justify-between space-y-3 sm:space-y-0">
+   105→            <div className="flex items-center space-x-3">
+   106→              <div className="bg-white/20 p-2 rounded-full">
+   107→                <Smartphone className="h-6 w-6 text-white" />
+   108→              </div>
+   109→              <div>
+   110→                <span className="text-white font-bold text-lg">
+   111→                  🚀 TradeBitcoin Mobile App is LIVE!
+   112→                </span>
+   113→                <p className="text-green-100 text-sm hidden sm:block">
+   114→                  Install now for AI-powered trading on the go
+   115→                </p>
+   116→              </div>
+   117→            </div>
+   118→            <Link href="/mobile">
+   119→              <Button variant="secondary" className="bg-white text-green-600 hover:bg-gray-100 text-sm font-semibold px-6 py-3 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200">
+   120→                <Download className="mr-2 h-4 w-4" />
+   121→                Download Now
+   122→                <ArrowRight className="ml-2 h-4 w-4" />
+   123→              </Button>
+   124→            </Link>
+   125→          </div>
+   126→        </div>
+   127→      </div>
+   128→
+   129→      {/* PWA Install Prompt */}
+   130→      <div className="fixed top-20 right-4 z-40 max-w-sm">
+   131→        <PWAInstallPrompt />
+   132→      </div>
+   133→
+   134→      {/* Hero Section */}
+   135→      <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-16">
+   136→        {/* Animated Background */}
+   137→        <div className="absolute inset-0 overflow-hidden">
+   138→          <div className="absolute top-20 left-10 w-72 h-72 bg-blue-600/20 rounded-full blur-3xl animate-pulse"></div>
+   139→          <div className="absolute bottom-20 right-10 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
+   140→          <div className="absolute top-1/2 left-1/2 w-80 h-80 bg-green-600/10 rounded-full blur-3xl animate-pulse delay-2000"></div>
+   141→        </div>
+   142→
+   143→        {/* Floating Elements */}
+   144→        <div className="absolute top-20 right-20 animate-float">
+   145→          <Card className="bg-gray-800/50 backdrop-blur-sm border-gray-700">
+   146→            <CardContent className="p-4">
+   147→              <div className="flex items-center space-x-2">
+   148→                <TrendingUp className="h-4 w-4 text-green-400" />
+   149→                <span className="text-green-400 text-sm font-semibold">+2.4%</span>
+   150→              </div>
+   151→              <div className="text-xs text-gray-400 mt-1">BTC 24h</div>
+   152→            </CardContent>
+   153→          </Card>
+   154→        </div>
+   155→
+   156→        <div className="absolute bottom-20 left-20 animate-float delay-500">
+   157→          <Card className="bg-gray-800/50 backdrop-blur-sm border-gray-700">
+   158→            <CardContent className="p-4">
+   159→              <div className="flex items-center space-x-2">
+   160→                <Activity className="h-4 w-4 text-blue-400" />
+   161→                <span className="text-blue-400 text-sm font-semibold">$43,250</span>
+   162→              </div>
+   163→              <div className="text-xs text-gray-400 mt-1">Current Price</div>
+   164→            </CardContent>
+   165→          </Card>
+   166→        </div>
+   167→
+   168→        <div className="container mx-auto px-4 relative z-10">
+   169→          <div className="max-w-6xl mx-auto text-center">
+   170→            {/* Badge */}
+   171→            <div className="inline-flex items-center space-x-2 bg-blue-600/10 border border-blue-600/30 rounded-full px-4 py-2 mb-8">
+   172→              <Sparkles className="h-4 w-4 text-blue-400" />
+   173→              <span className="text-blue-400 text-sm font-medium">AI-Powered Trading Platform</span>
+   174→            </div>
+   175→
+   176→            {/* Main Heading */}
+   177→            <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight">
+   178→              Trade Bitcoin with
+   179→              <span className="bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+   180→                {" "}Superhuman Intelligence
+   181→              </span>
+   182→            </h1>
+   183→
+   184→            {/* Subtitle */}
+   185→            <p className="text-xl md:text-2xl text-gray-300 mb-12 max-w-3xl mx-auto leading-relaxed">
+   186→              Experience the future of cryptocurrency trading with advanced AI analytics, 
+   187→              automated trading bots, and real-time market insights that give you the edge.
+   188→            </p>
+   189→
+   190→            {/* CTA Buttons */}
+   191→            <div className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-8">
+   192→              <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-4 h-auto group">
+   193→                Start Trading Free
+   194→                <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+   195→              </Button>
+   196→              <Button size="lg" variant="outline" className="text-lg px-8 py-4 h-auto border-gray-600 hover:border-gray-500">
+   197→                <Play className="mr-2 h-5 w-5" />
+   198→                Watch Demo
+   199→              </Button>
+   200→            </div>
+   201→
+   202→            {/* PROMINENT Mobile App Download Button */}
+   203→            <div className="bg-gradient-to-r from-green-600 to-emerald-700 rounded-2xl p-8 mb-8 shadow-2xl border-2 border-green-500/30">
+   204→              <div className="text-center mb-6">
+   205→                <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 rounded-full mb-4">
+   206→                  <Smartphone className="h-8 w-8 text-white" />
+   207→                </div>
+   208→                <h3 className="text-2xl font-bold text-white mb-2">🚀 TradeBitcoin Mobile App</h3>
+   209→                <p className="text-green-100 text-lg">Experience the future of crypto trading on your mobile device</p>
+   210→              </div>
+   211→              
+   212→              <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+   213→                <Link href="/mobile" className="flex-1 max-w-md">
+   214→                  <Button 
+   215→                    size="lg" 
+   216→                    className="w-full bg-white text-green-700 hover:bg-gray-100 text-xl px-8 py-6 h-auto group shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 border-2 border-green-300"
+   217→                  >
+   218→                    <Download className="mr-3 h-7 w-7" />
+   219→                    <span className="font-bold">Download Mobile App</span>
+   220→                    <ArrowRight className="ml-3 h-7 w-7 group-hover:translate-x-1 transition-transform" />
+   221→                  </Button>
+   222→                </Link>
+   223→              </div>
+   224→              
+   225→              <div className="mt-6 text-center">
+   226→                <p className="text-green-100 font-medium">
+   227→                  📱 Available for iOS & Android • 🆓 Free • 🚫 No Ads • 📶 Offline Support
+   228→                </p>
+   229→              </div>
+   230→            </div>
+   231→
+   232→            {/* Trust Indicators */}
+   233→            <div className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-12 text-gray-400">
+   234→              <div className="flex items-center space-x-2">
+   235→                <Shield className="h-5 w-5 text-green-400" />
+   236→                <span>Bank-Level Security</span>
+   237→              </div>
+   238→              <div className="flex items-center space-x-2">
+   239→                <Users className="h-5 w-5 text-blue-400" />
+   240→                <span>150K+ Active Traders</span>
+   241→              </div>
+   242→              <div className="flex items-center space-x-2">
+   243→                <Award className="h-5 w-5 text-purple-400" />
+   244→                <span>99.9% Uptime</span>
+   245→              </div>
+   246→            </div>
+   247→          </div>
+   248→        </div>
+   249→
+   250→        {/* Scroll Indicator */}
+   251→        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+   252→          <ChevronDown className="h-6 w-6 text-gray-400" />
+   253→        </div>
+   254→      </section>
+   255→
+   256→      {/* Mobile App Download Section */}
+   257→      <section className="py-20 bg-gradient-to-r from-blue-900/20 to-purple-900/20">
+   258→        <div className="container mx-auto px-4">
+   259→          <div className="text-center mb-16">
+   260→            <Badge variant="secondary" className="mb-4 bg-blue-600/20 text-blue-300">
+   261→              Mobile App Available
+   262→            </Badge>
+   263→            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
+   264→              Trade On The Go
+   265→            </h2>
+   266→            <p className="text-xl text-gray-300 max-w-3xl mx-auto">
+   267→              Install TradeBitcoin on your mobile device for the ultimate trading experience. 
+   268→              Get real-time notifications, offline trading, and seamless mobile payments.
+   269→            </p>
+   270→          </div>
+   271→
+   272→          <div className="max-w-6xl mx-auto">
+   273→            <div className="grid md:grid-cols-2 gap-12 items-center">
+   274→              {/* Mobile App Features */}
+   275→              <div className="space-y-6">
+   276→                <div className="flex items-start space-x-4">
+   277→                  <div className="flex-shrink-0">
+   278→                    <div className="h-12 w-12 bg-blue-600/20 rounded-lg flex items-center justify-center">
+   279→                      <Smartphone className="h-6 w-6 text-blue-400" />
+   280→                    </div>
+   281→                  </div>
+   282→                  <div>
+   283→                    <h3 className="text-xl font-semibold text-white mb-2">Native Mobile Experience</h3>
+   284→                    <p className="text-gray-300">Install as a native app on your home screen with full PWA support</p>
+   285→                  </div>
+   286→                </div>
+   287→
+   288→                <div className="flex items-start space-x-4">
+   289→                  <div className="flex-shrink-0">
+   290→                    <div className="h-12 w-12 bg-green-600/20 rounded-lg flex items-center justify-center">
+   291→                      <Zap className="h-6 w-6 text-green-400" />
+   292→                    </div>
+   293→                  </div>
+   294→                  <div>
+   295→                    <h3 className="text-xl font-semibold text-white mb-2">Lightning Fast</h3>
+   296→                    <p className="text-gray-300">Optimized for mobile with instant loading and smooth animations</p>
+   297→                  </div>
+   298→                </div>
+   299→
+   300→                <div className="flex items-start space-x-4">
+   301→                  <div className="flex-shrink-0">
+   302→                    <div className="h-12 w-12 bg-purple-600/20 rounded-lg flex items-center justify-center">
+   303→                      <Shield className="h-6 w-6 text-purple-400" />
+   304→                    </div>
+   305→                  </div>
+   306→                  <div>
+   307→                    <h3 className="text-xl font-semibold text-white mb-2">Secure & Private</h3>
+   308→                    <p className="text-gray-300">Bank-level security with biometric authentication and encryption</p>
+   309→                  </div>
+   310→                </div>
+   311→
+   312→                <div className="flex items-start space-x-4">
+   313→                  <div className="flex-shrink-0">
+   314→                    <div className="h-12 w-12 bg-yellow-600/20 rounded-lg flex items-center justify-center">
+   315→                      <Activity className="h-6 w-6 text-yellow-400" />
+   316→                    </div>
+   317→                  </div>
+   318→                  <div>
+   319→                    <h3 className="text-xl font-semibold text-white mb-2">Real-time Notifications</h3>
+   320→                    <p className="text-gray-300">Never miss a trading opportunity with push notifications</p>
+   321→                  </div>
+   322→                </div>
+   323→
+   324→                {/* Download Buttons */}
+   325→                <div className="pt-6">
+   326→                  <div className="flex flex-col sm:flex-row gap-4">
+   327→                    <Button 
+   328→                      size="lg" 
+   329→                      className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-4 h-auto group flex-1"
+   330→                      onClick={() => {
+   331→                        const pwaPrompt = document.querySelector('[data-pwa-install]');
+   332→                        if (pwaPrompt) {
+   333→                          (pwaPrompt as HTMLElement).click();
+   334→                        }
+   335→                      }}
+   336→                    >
+   337→                      <Download className="mr-2 h-5 w-5" />
+   338→                      Install App
+   339→                      <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+   340→                    </Button>
+   341→                    <Button 
+   342→                      size="lg" 
+   343→                      variant="outline" 
+   344→                      className="text-lg px-8 py-4 h-auto border-gray-600 hover:border-gray-500 flex-1"
+   345→                      onClick={() => {
+   346→                        alert('Scan QR code with your mobile device to install TradeBitcoin');
+   347→                      }}
+   348→                    >
+   349→                      <Smartphone className="mr-2 h-5 w-5" />
+   350→                      QR Code
+   351→                    </Button>
+   352→                  </div>
+   353→                  <p className="text-sm text-gray-400 mt-4 text-center">
+   354→                    Free • No ads • Offline support available
+   355→                  </p>
+   356→                </div>
+   357→              </div>
+   358→
+   359→              {/* Mobile App Preview */}
+   360→              <div className="relative">
+   361→                <div className="relative mx-auto max-w-sm">
+   362→                  {/* Phone Frame */}
+   363→                  <div className="relative bg-gray-900 rounded-[3rem] p-4 shadow-2xl">
+   364→                    <div className="absolute top-8 left-1/2 transform -translate-x-1/2 w-32 h-6 bg-black rounded-full"></div>
+   365→                    <div className="bg-black rounded-[2.5rem] overflow-hidden shadow-inner">
+   366→                      {/* Screen Content */}
+   367→                      <div className="aspect-[9/19.5] bg-gradient-to-b from-gray-950 to-blue-950 relative overflow-hidden">
+   368→                        {/* Status Bar */}
+   369→                        <div className="flex justify-between items-center px-6 py-2 text-white text-xs">
+   370→                          <span>9:41</span>
+   371→                          <div className="flex space-x-1">
+   372→                            <div className="w-4 h-3 bg-white rounded-sm"></div>
+   373→                            <div className="w-1 h-3 bg-white rounded-sm"></div>
+   374→                            <div className="w-6 h-3 bg-white rounded-sm"></div>
+   375→                          </div>
+   376→                        </div>
+   377→                        
+   378→                        {/* App Content */}
+   379→                        <div className="px-4 py-6">
+   380→                          <div className="text-center mb-6">
+   381→                            <div className="h-8 w-8 bg-blue-600 rounded-lg mx-auto mb-2 flex items-center justify-center">
+   382→                              <BarChart3 className="h-5 w-5 text-white" />
+   383→                            </div>
+   384→                            <h4 className="text-white font-bold text-lg">TradeBitcoin</h4>
+   385→                          </div>
+   386→                          
+   387→                          {/* Trading Card */}
+   388→                          <div className="bg-gray-800/50 rounded-xl p-4 mb-4">
+   389→                            <div className="flex justify-between items-start mb-2">
+   390→                              <div>
+   391→                                <p className="text-gray-400 text-xs">BTC/USD</p>
+   392→                                <p className="text-white font-bold text-lg">$43,250</p>
+   393→                              </div>
+   394→                              <div className="bg-green-500/20 px-2 py-1 rounded">
+   395→                                <p className="text-green-400 text-xs font-semibold">+2.4%</p>
+   396→                              </div>
+   397→                            </div>
+   398→                            <div className="h-16 bg-gradient-to-r from-blue-600/20 to-purple-600/20 rounded-lg flex items-center justify-center">
+   399→                              <Activity className="h-8 w-8 text-blue-400" />
+   400→                            </div>
+   401→                          </div>
+   402→                          
+   403→                          {/* Quick Actions */}
+   404→                          <div className="grid grid-cols-2 gap-3 mb-4">
+   405→                            <Button className="bg-green-600 hover:bg-green-700 h-12 text-sm">
+   406→                              Buy
+   407→                            </Button>
+   408→                            <Button variant="outline" className="border-red-600 text-red-400 hover:bg-red-600/20 h-12 text-sm">
+   409→                              Sell
+   410→                            </Button>
+   411→                          </div>
+   412→                          
+   413→                          {/* Portfolio Summary */}
+   414→                          <div className="bg-gray-800/30 rounded-xl p-3">
+   415→                            <p className="text-gray-400 text-xs mb-1">Portfolio Value</p>
+   416→                            <p className="text-white font-bold">$12,450.00</p>
+   417→                            <p className="text-green-400 text-xs">+$234.50 (1.92%)</p>
+   418→                          </div>
+   419→                        </div>
+   420→                        
+   421→                        {/* Bottom Navigation */}
+   422→                        <div className="absolute bottom-0 left-0 right-0 bg-gray-900/90 backdrop-blur-sm border-t border-gray-800">
+   423→                          <div className="flex justify-around py-2">
+   424→                            <div className="flex flex-col items-center p-2">
+   425→                              <BarChart3 className="h-5 w-5 text-blue-400" />
+   426→                              <span className="text-xs text-blue-400 mt-1">Trade</span>
+   427→                            </div>
+   428→                            <div className="flex flex-col items-center p-2">
+   429→                              <Bot className="h-5 w-5 text-gray-400" />
+   430→                              <span className="text-xs text-gray-400 mt-1">Bots</span>
+   431→                            </div>
+   432→                            <div className="flex flex-col items-center p-2">
+   433→                              <TrendingUp className="h-5 w-5 text-gray-400" />
+   434→                              <span className="text-xs text-gray-400 mt-1">Portfolio</span>
+   435→                            </div>
+   436→                            <div className="flex flex-col items-center p-2">
+   437→                              <Settings className="h-5 w-5 text-gray-400" />
+   438→                              <span className="text-xs text-gray-400 mt-1">Settings</span>
+   439→                            </div>
+   440→                          </div>
+   441→                        </div>
+   442→                      </div>
+   443→                    </div>
+   444→                  </div>
+   445→                </div>
+   446→                
+   447→                {/* Floating Elements */}
+   448→                <div className="absolute -top-4 -right-4 animate-bounce">
+   449→                  <div className="h-8 w-8 bg-green-500 rounded-full flex items-center justify-center">
+   450→                    <CheckCircle className="h-5 w-5 text-white" />
+   451→                  </div>
+   452→                </div>
+   453→                <div className="absolute -bottom-4 -left-4 animate-bounce delay-500">
+   454→                  <div className="h-8 w-8 bg-blue-500 rounded-full flex items-center justify-center">
+   455→                    <Star className="h-5 w-5 text-white" />
+   456→                  </div>
+   457→                </div>
+   458→              </div>
+   459→            </div>
+   460→          </div>
+   461→        </div>
+   462→      </section>
+   463→
+   464→      {/* Features Section */}
+   465→      <section id="features" className="py-20 relative">
+   466→        <div className="container mx-auto px-4">
+   467→          <div className="text-center mb-16">
+   468→            <Badge variant="secondary" className="mb-4 bg-gray-800 text-gray-300">
+   469→              Powerful Features
+   470→            </Badge>
+   471→            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
+   472→              Everything You Need to Succeed
+   473→            </h2>
+   474→            <p className="text-xl text-gray-400 max-w-3xl mx-auto">
+   475→              Professional-grade trading tools designed for both beginners and institutional traders
+   476→            </p>
+   477→          </div>
+   478→
+   479→          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+   480→            <Card className="bg-gray-800/50 border-gray-700 hover:border-blue-500 transition-all duration-300 group">
+   481→              <CardHeader>
+   482→                <div className="flex items-center justify-between">
+   483→                  <div className="h-12 w-12 bg-blue-600/20 rounded-lg flex items-center justify-center mb-4 group-hover:bg-blue-600/30 transition-colors">
+   484→                    <Bot className="h-6 w-6 text-blue-400" />
+   485→                  </div>
+   486→                  <Badge className="bg-gradient-to-r from-green-500 to-blue-500 text-white border-0 text-xs">
+   487→                    8 Strategies
+   488→                  </Badge>
+   489→                </div>
+   490→                <CardTitle className="text-white text-xl">AI Trading Bots</CardTitle>
+   491→                <CardDescription className="text-gray-400">
+   492→                  Deploy intelligent trading strategies powered by machine learning algorithms
+   493→                </CardDescription>
+   494→              </CardHeader>
+   495→              <CardContent>
+   496→                <ul className="space-y-2 text-sm text-gray-300">
+   497→                  <li className="flex items-center">
+   498→                    <CheckCircle className="h-4 w-4 text-green-400 mr-2" />
+   499→                    Grid Trading
+   500→                  </li>
+   501→                  <li className="flex items-center">
+   502→                    <CheckCircle className="h-4 w-4 text-green-400 mr-2" />
+   503→                    DCA Strategies
+   504→                  </li>
+   505→                  <li className="flex items-center">
+   506→                    <CheckCircle className="h-4 w-4 text-green-400 mr-2" />
+   507→                    Trend Following
+   508→                  </li>
+   509→                  <li className="flex items-center">
+   510→                    <CheckCircle className="h-4 w-4 text-green-400 mr-2" />
+   511→                    Mean Reversion
+   512→                  </li>
+   513→                  <li className="flex items-center">
+   514→                    <CheckCircle className="h-4 w-4 text-green-400 mr-2" />
+   515→                    +4 More Advanced Strategies
+   516→                  </li>
+   517→                </ul>
+   518→              </CardContent>
+   519→            </Card>
+   520→
+   521→            <Card className="bg-gray-800/50 border-gray-700 hover:border-green-500 transition-all duration-300 group">
+   522→              <CardHeader>
+   523→                <div className="flex items-center justify-between">
+   524→                  <div className="h-12 w-12 bg-green-600/20 rounded-lg flex items-center justify-center mb-4 group-hover:bg-green-600/30 transition-colors">
+   525→                    <BarChart3 className="h-6 w-6 text-green-400" />
+   526→                  </div>
+   527→                  <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0 text-xs">
+   528→                    AI-Powered
+   529→                  </Badge>
+   530→                </div>
+   531→                <CardTitle className="text-white text-xl">Advanced Analytics</CardTitle>
+   532→                <CardDescription className="text-gray-400">
+   533→                  Real-time market data and sophisticated AI analysis tools
+   534→                </CardDescription>
+   535→              </CardHeader>
+   536→              <CardContent>
+   537→                <ul className="space-y-2 text-sm text-gray-300">
+   538→                  <li className="flex items-center">
+   539→                    <CheckCircle className="h-4 w-4 text-green-400 mr-2" />
+   540→                    Technical Indicators
+   541→                  </li>
+   542→                  <li className="flex items-center">
+   543→                    <CheckCircle className="h-4 w-4 text-green-400 mr-2" />
+   544→                    Market Depth
+   545→                  </li>
+   546→                  <li className="flex items-center">
+   547→                    <CheckCircle className="h-4 w-4 text-green-400 mr-2" />
+   548→                    Sentiment Analysis
+   549→                  </li>
+   550→                  <li className="flex items-center">
+   551→                    <CheckCircle className="h-4 w-4 text-green-400 mr-2" />
+   552→                    ML Predictions
+   553→                  </li>
+   554→                </ul>
+   555→              </CardContent>
+   556→            </Card>
+   557→
+   558→            <Card className="bg-gray-800/50 border-gray-700 hover:border-purple-500 transition-all duration-300 group">
+   559→              <CardHeader>
+   560→                <div className="h-12 w-12 bg-purple-600/20 rounded-lg flex items-center justify-center mb-4 group-hover:bg-purple-600/30 transition-colors">
+   561→                  <Shield className="h-6 w-6 text-purple-400" />
+   562→                </div>
+   563→                <CardTitle className="text-white text-xl">Enterprise Security</CardTitle>
+   564→                <CardDescription className="text-gray-400">
+   565→                  Bank-level security with advanced encryption and protection
+   566→                </CardDescription>
+   567→              </CardHeader>
+   568→              <CardContent>
+   569→                <ul className="space-y-2 text-sm text-gray-300">
+   570→                  <li className="flex items-center">
+   571→                    <CheckCircle className="h-4 w-4 text-green-400 mr-2" />
+   572→                    2FA Authentication
+   573→                  </li>
+   574→                  <li className="flex items-center">
+   575→                    <CheckCircle className="h-4 w-4 text-green-400 mr-2" />
+   576→                    Cold Storage
+   577→                  </li>
+   578→                  <li className="flex items-center">
+   579→                    <CheckCircle className="h-4 w-4 text-green-400 mr-2" />
+   580→                    Audit Logs
+   581→                  </li>
+   582→                </ul>
+   583→              </CardContent>
+   584→            </Card>
+   585→
+   586→            <Card className="bg-gray-800/50 border-gray-700 hover:border-yellow-500 transition-all duration-300 group">
+   587→              <CardHeader>
+   588→                <div className="h-12 w-12 bg-yellow-600/20 rounded-lg flex items-center justify-center mb-4 group-hover:bg-yellow-600/30 transition-colors">
+   589→                  <Zap className="h-6 w-6 text-yellow-400" />
+   590→                </div>
+   591→                <CardTitle className="text-white text-xl">Lightning Fast</CardTitle>
+   592→                <CardDescription className="text-gray-400">
+   593→                  Execute trades in milliseconds with optimized infrastructure
+   594→                </CardDescription>
+   595→              </CardHeader>
+   596→              <CardContent>
+   597→                <ul className="space-y-2 text-sm text-gray-300">
+   598→                  <li className="flex items-center">
+   599→                    <CheckCircle className="h-4 w-4 text-green-400 mr-2" />
+   600→                    Sub-second Execution
+   601→                  </li>
+   602→                  <li className="flex items-center">
+   603→                    <CheckCircle className="h-4 w-4 text-green-400 mr-2" />
+   604→                    Real-time Data
+   605→                  </li>
+   606→                  <li className="flex items-center">
+   607→                    <CheckCircle className="h-4 w-4 text-green-400 mr-2" />
+   608→                    Global Servers
+   609→                  </li>
+   610→                </ul>
+   611→              </CardContent>
+   612→            </Card>
+   613→          </div>
+   614→        </div>
+   615→      </section>
+   616→
+   617→      {/* Interactive Demo Section */}
+   618→      <section id="demo" className="py-20 bg-black/30">
+   619→        <div className="container mx-auto px-4">
+   620→          <div className="text-center mb-16">
+   621→            <Badge variant="secondary" className="mb-4 bg-gray-800 text-gray-300">
+   622→              Live Demo
+   623→            </Badge>
+   624→            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
+   625→              Experience the Platform
+   626→            </h2>
+   627→            <p className="text-xl text-gray-400 max-w-3xl mx-auto">
+   628→              Explore our powerful trading tools and features through this interactive demo
+   629→            </p>
+   630→          </div>
+   631→
+   632→          <div className="max-w-6xl mx-auto">
+   633→            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+   634→              <TabsList className="grid w-full grid-cols-4 bg-gray-800 p-1">
+   635→                <TabsTrigger value="bots" className="data-[state=active]:bg-blue-600">
+   636→                  Trading Bots
+   637→                </TabsTrigger>
+   638→                <TabsTrigger value="analytics" className="data-[state=active]:bg-blue-600">
+   639→                  Analytics
+   640→                </TabsTrigger>
+   641→                <TabsTrigger value="portfolio" className="data-[state=active]:bg-blue-600">
+   642→                  Portfolio
+   643→                </TabsTrigger>
+   644→                <TabsTrigger value="social" className="data-[state=active]:bg-blue-600">
+   645→                  Social Trading
+   646→                </TabsTrigger>
+   647→              </TabsList>
+   648→
+   649→              <TabsContent value="bots" className="mt-8">
+   650→                <Card className="bg-gray-800/50 border-gray-700">
+   651→                  <CardHeader>
+   652→                    <div className="flex items-center justify-between">
+   653→                      <div className="flex items-center">
+   654→                        <Bot className="mr-3 h-6 w-6 text-blue-400" />
+   655→                        <CardTitle className="text-white text-2xl">AI-Powered Trading Bots</CardTitle>
+   656→                      </div>
+   657→                      <Badge className="bg-gradient-to-r from-green-500 to-blue-500 text-white border-0">
+   658→                        8/8 Strategies Complete
+   659→                      </Badge>
+   660→                    </div>
+   661→                    <CardDescription className="text-gray-400 text-lg">
+   662→                      Deploy automated trading strategies with our advanced bot marketplace
+   663→                    </CardDescription>
+   664→                  </CardHeader>
+   665→                  <CardContent>
+   666→                    <div className="grid md:grid-cols-2 gap-8">
+   667→                      <div className="space-y-6">
+   668→                        <div>
+   669→                          <h4 className="text-white font-semibold text-lg mb-3">Strategy Types</h4>
+   670→                          <div className="space-y-3">
+   671→                            <div className="flex items-center justify-between p-3 bg-gray-700/50 rounded-lg">
+   672→                              <div className="flex items-center">
+   673→                                <Target className="h-5 w-5 text-green-400 mr-3" />
+   674→                                <span className="text-gray-300">Grid Trading</span>
+   675→                              </div>
+   676→                              <Badge variant="secondary" className="bg-green-600/20 text-green-400">
+   677→                                Popular
+   678→                              </Badge>
+   679→                            </div>
+   680→                            <div className="flex items-center justify-between p-3 bg-gray-700/50 rounded-lg">
+   681→                              <div className="flex items-center">
+   682→                                <TrendingDown className="h-5 w-5 text-blue-400 mr-3" />
+   683→                                <span className="text-gray-300">DCA Strategy</span>
+   684→                              </div>
+   685→                              <Badge variant="secondary" className="bg-blue-600/20 text-blue-400">
+   686→                                Stable
+   687→                              </Badge>
+   688→                            </div>
+   689→                            <div className="flex items-center justify-between p-3 bg-gray-700/50 rounded-lg">
+   690→                              <div className="flex items-center">
+   691→                                <Activity className="h-5 w-5 text-purple-400 mr-3" />
+   692→                                <span className="text-gray-300">Trend Following</span>
+   693→                              </div>
+   694→                              <Badge variant="secondary" className="bg-purple-600/20 text-purple-400">
+   695→                                Advanced
+   696→                              </Badge>
+   697→                            </div>
+   698→                            <div className="flex items-center justify-between p-3 bg-gray-700/50 rounded-lg">
+   699→                              <div className="flex items-center">
+   700→                                <BarChart3 className="h-5 w-5 text-yellow-400 mr-3" />
+   701→                                <span className="text-gray-300">Mean Reversion</span>
+   702→                              </div>
+   703→                              <Badge variant="secondary" className="bg-yellow-600/20 text-yellow-400">
+   704→                                Statistical
+   705→                              </Badge>
+   706→                            </div>
+   707→                            <div className="flex items-center justify-between p-3 bg-gray-700/50 rounded-lg">
+   708→                              <div className="flex items-center">
+   709→                                <Zap className="h-5 w-5 text-red-400 mr-3" />
+   710→                                <span className="text-gray-300">Arbitrage</span>
+   711→                              </div>
+   712→                              <Badge variant="secondary" className="bg-red-600/20 text-red-400">
+   713→                                Pro
+   714→                              </Badge>
+   715→                            </div>
+   716→                            <div className="flex items-center justify-between p-3 bg-gray-700/50 rounded-lg">
+   717→                              <div className="flex items-center">
+   718→                                <Database className="h-5 w-5 text-indigo-400 mr-3" />
+   719→                                <span className="text-gray-300">Market Making</span>
+   720→                              </div>
+   721→                              <Badge variant="secondary" className="bg-indigo-600/20 text-indigo-400">
+   722→                                Expert
+   723→                              </Badge>
+   724→                            </div>
+   725→                            <div className="flex items-center justify-between p-3 bg-gray-700/50 rounded-lg">
+   726→                              <div className="flex items-center">
+   727→                                <MessageSquare className="h-5 w-5 text-pink-400 mr-3" />
+   728→                                <span className="text-gray-300">Sentiment-Based</span>
+   729→                              </div>
+   730→                              <Badge variant="secondary" className="bg-pink-600/20 text-pink-400">
+   731→                                AI-Powered
+   732→                              </Badge>
+   733→                            </div>
+   734→                            <div className="flex items-center justify-between p-3 bg-gray-700/50 rounded-lg">
+   735→                              <div className="flex items-center">
+   736→                                <Code className="h-5 w-5 text-cyan-400 mr-3" />
+   737→                                <span className="text-gray-300">ML Prediction</span>
+   738→                              </div>
+   739→                              <Badge variant="secondary" className="bg-cyan-600/20 text-cyan-400">
+   740→                                Cutting-Edge
+   741→                              </Badge>
+   742→                            </div>
+   743→                          </div>
+   744→                        </div>
+   745→                      </div>
+   746→                      <div className="space-y-6">
+   747→                        <div>
+   748→                          <h4 className="text-white font-semibold text-lg mb-3">Key Features</h4>
+   749→                          <ul className="space-y-3">
+   750→                            <li className="flex items-start">
+   751→                              <CheckCircle className="h-5 w-5 text-green-400 mr-3 mt-0.5" />
+   752→                              <div>
+   753→                                <div className="text-white font-medium">Machine Learning Integration</div>
+   754→                                <div className="text-gray-400 text-sm">Advanced AI models for market prediction</div>
+   755→                              </div>
+   756→                            </li>
+   757→                            <li className="flex items-start">
+   758→                              <CheckCircle className="h-5 w-5 text-green-400 mr-3 mt-0.5" />
+   759→                              <div>
+   760→                                <div className="text-white font-medium">Sentiment Analysis</div>
+   761→                                <div className="text-gray-400 text-sm">Multi-source market sentiment scoring</div>
+   762→                              </div>
+   763→                            </li>
+   764→                            <li className="flex items-start">
+   765→                              <CheckCircle className="h-5 w-5 text-green-400 mr-3 mt-0.5" />
+   766→                              <div>
+   767→                                <div className="text-white font-medium">Enterprise Risk Management</div>
+   768→                                <div className="text-gray-400 text-sm">Advanced stop-loss and portfolio protection</div>
+   769→                              </div>
+   770→                            </li>
+   771→                            <li className="flex items-start">
+   772→                              <CheckCircle className="h-5 w-5 text-green-400 mr-3 mt-0.5" />
+   773→                              <div>
+   774→                                <div className="text-white font-medium">Real-time Performance Monitoring</div>
+   775→                                <div className="text-gray-400 text-sm">15+ metrics and live strategy health</div>
+   776→                              </div>
+   777→                            </li>
+   778→                          </ul>
+   779→                        </div>
+   780→                      </div>
+   781→                    </div>
+   782→                  </CardContent>
+   783→                </Card>
+   784→              </TabsContent>
+   785→
+   786→              <TabsContent value="analytics" className="mt-8">
+   787→                <Card className="bg-gray-800/50 border-gray-700">
+   788→                  <CardHeader>
+   789→                    <CardTitle className="text-white text-2xl flex items-center">
+   790→                      <BarChart3 className="mr-3 h-6 w-6 text-green-400" />
+   791→                      Advanced Market Analytics
+   792→                    </CardTitle>
+   793→                    <CardDescription className="text-gray-400 text-lg">
+   794→                      Comprehensive market analysis tools for informed decision making
+   795→                    </CardDescription>
+   796→                  </CardHeader>
+   797→                  <CardContent>
+   798→                    <div className="grid md:grid-cols-2 gap-8">
+   799→                      <div className="space-y-6">
+   800→                        <div>
+   801→                          <h4 className="text-white font-semibold text-lg mb-3">Charting Tools</h4>
+   802→                          <div className="space-y-3">
+   803→                            <div className="flex items-center p-3 bg-gray-700/50 rounded-lg">
+   804→                              <Monitor className="h-5 w-5 text-blue-400 mr-3" />
+   805→                              <span className="text-gray-300">Real-time Price Charts</span>
+   806→                            </div>
+   807→                            <div className="flex items-center p-3 bg-gray-700/50 rounded-lg">
+   808→                              <Activity className="h-5 w-5 text-green-400 mr-3" />
+   809→                              <span className="text-gray-300">50+ Technical Indicators</span>
+   810→                            </div>
+   811→                            <div className="flex items-center p-3 bg-gray-700/50 rounded-lg">
+   812→                              <Database className="h-5 w-5 text-purple-400 mr-3" />
+   813→                              <span className="text-gray-300">Market Depth Analysis</span>
+   814→                            </div>
+   815→                          </div>
+   816→                        </div>
+   817→                      </div>
+   818→                      <div className="space-y-6">
+   819→                        <div>
+   820→                          <h4 className="text-white font-semibold text-lg mb-3">Market Intelligence</h4>
+   821→                          <ul className="space-y-3">
+   822→                            <li className="flex items-start">
+   823→                              <CheckCircle className="h-5 w-5 text-green-400 mr-3 mt-0.5" />
+   824→                              <div>
+   825→                                <div className="text-white font-medium">Order Book Analysis</div>
+   826→                                <div className="text-gray-400 text-sm">Real-time liquidity tracking</div>
+   827→                              </div>
+   828→                            </li>
+   829→                            <li className="flex items-start">
+   830→                              <CheckCircle className="h-5 w-5 text-green-400 mr-3 mt-0.5" />
+   831→                              <div>
+   832→                                <div className="text-white font-medium">Price Alerts</div>
+   833→                                <div className="text-gray-400 text-sm">Custom notifications</div>
+   834→                              </div>
+   835→                            </li>
+   836→                            <li className="flex items-start">
+   837→                              <CheckCircle className="h-5 w-5 text-green-400 mr-3 mt-0.5" />
+   838→                              <div>
+   839→                                <div className="text-white font-medium">Market Sentiment</div>
+   840→                                <div className="text-gray-400 text-sm">AI-driven sentiment analysis</div>
+   841→                              </div>
+   842→                            </li>
+   843→                          </ul>
+   844→                        </div>
+   845→                      </div>
+   846→                    </div>
+   847→                  </CardContent>
+   848→                </Card>
+   849→              </TabsContent>
+   850→
+   851→              <TabsContent value="portfolio" className="mt-8">
+   852→                <Card className="bg-gray-800/50 border-gray-700">
+   853→                  <CardHeader>
+   854→                    <CardTitle className="text-white text-2xl flex items-center">
+   855→                      <DollarSign className="mr-3 h-6 w-6 text-yellow-400" />
+   856→                      Portfolio Management
+   857→                    </CardTitle>
+   858→                    <CardDescription className="text-gray-400 text-lg">
+   859→                      Track and optimize your cryptocurrency portfolio performance
+   860→                    </CardDescription>
+   861→                  </CardHeader>
+   862→                  <CardContent>
+   863→                    <div className="grid md:grid-cols-2 gap-8">
+   864→                      <div className="space-y-6">
+   865→                        <div>
+   866→                          <h4 className="text-white font-semibold text-lg mb-3">Tracking & Analysis</h4>
+   867→                          <div className="space-y-3">
+   868→                            <div className="flex items-center p-3 bg-gray-700/50 rounded-lg">
+   869→                              <TrendingUp className="h-5 w-5 text-green-400 mr-3" />
+   870→                              <span className="text-gray-300">Real-time Balance</span>
+   871→                            </div>
+   872→                            <div className="flex items-center p-3 bg-gray-700/50 rounded-lg">
+   873→                              <BarChart3 className="h-5 w-5 text-blue-400 mr-3" />
+   874→                              <span className="text-gray-300">P&L Analysis</span>
+   875→                            </div>
+   876→                            <div className="flex items-center p-3 bg-gray-700/50 rounded-lg">
+   877→                              <Target className="h-5 w-5 text-purple-400 mr-3" />
+   878→                              <span className="text-gray-300">Asset Allocation</span>
+   879→                            </div>
+   880→                          </div>
+   881→                        </div>
+   882→                      </div>
+   883→                      <div className="space-y-6">
+   884→                        <div>
+   885→                          <h4 className="text-white font-semibold text-lg mb-3">Optimization Tools</h4>
+   886→                          <ul className="space-y-3">
+   887→                            <li className="flex items-start">
+   888→                              <CheckCircle className="h-5 w-5 text-green-400 mr-3 mt-0.5" />
+   889→                              <div>
+   890→                                <div className="text-white font-medium">Rebalancing Assistant</div>
+   891→                                <div className="text-gray-400 text-sm">Automated portfolio optimization</div>
+   892→                              </div>
+   893→                            </li>
+   894→                            <li className="flex items-start">
+   895→                              <CheckCircle className="h-5 w-5 text-green-400 mr-3 mt-0.5" />
+   896→                              <div>
+   897→                                <div className="text-white font-medium">Risk Assessment</div>
+   898→                                <div className="text-gray-400 text-sm">Advanced risk metrics</div>
+   899→                              </div>
+   900→                            </li>
+   901→                            <li className="flex items-start">
+   902→                              <CheckCircle className="h-5 w-5 text-green-400 mr-3 mt-0.5" />
+   903→                              <div>
+   904→                                <div className="text-white font-medium">Tax Reporting</div>
+   905→                                <div className="text-gray-400 text-sm">Automated tax calculations</div>
+   906→                              </div>
+   907→                            </li>
+   908→                          </ul>
+   909→                        </div>
+   910→                      </div>
+   911→                    </div>
+   912→                  </CardContent>
+   913→                </Card>
+   914→              </TabsContent>
+   915→
+   916→              <TabsContent value="social" className="mt-8">
+   917→                <Card className="bg-gray-800/50 border-gray-700">
+   918→                  <CardHeader>
+   919→                    <CardTitle className="text-white text-2xl flex items-center">
+   920→                      <Users className="mr-3 h-6 w-6 text-purple-400" />
+   921→                      Social Trading
+   922→                    </CardTitle>
+   923→                    <CardDescription className="text-gray-400 text-lg">
+   924→                      Connect with traders and share strategies in our community
+   925→                    </CardDescription>
+   926→                  </CardHeader>
+   927→                  <CardContent>
+   928→                    <div className="grid md:grid-cols-2 gap-8">
+   929→                      <div className="space-y-6">
+   930→                        <div>
+   931→                          <h4 className="text-white font-semibold text-lg mb-3">Community Features</h4>
+   932→                          <div className="space-y-3">
+   933→                            <div className="flex items-center p-3 bg-gray-700/50 rounded-lg">
+   934→                              <Users className="h-5 w-5 text-blue-400 mr-3" />
+   935→                              <span className="text-gray-300">Trader Profiles</span>
+   936→                            </div>
+   937→                            <div className="flex items-center p-3 bg-gray-700/50 rounded-lg">
+   938→                              <MessageSquare className="h-5 w-5 text-green-400 mr-3" />
+   939→                              <span className="text-gray-300">Strategy Sharing</span>
+   940→                            </div>
+   941→                            <div className="flex items-center p-3 bg-gray-700/50 rounded-lg">
+   942→                              <Award className="h-5 w-5 text-purple-400 mr-3" />
+   943→                              <span className="text-gray-300">Performance Rankings</span>
+   944→                            </div>
+   945→                          </div>
+   946→                        </div>
+   947→                      </div>
+   948→                      <div className="space-y-6">
+   949→                        <div>
+   950→                          <h4 className="text-white font-semibold text-lg mb-3">Copy Trading</h4>
+   951→                          <ul className="space-y-3">
+   952→                            <li className="flex items-start">
+   953→                              <CheckCircle className="h-5 w-5 text-green-400 mr-3 mt-0.5" />
+   954→                              <div>
+   955→                                <div className="text-white font-medium">Follow Top Traders</div>
+   956→                                <div className="text-gray-400 text-sm">Copy successful strategies</div>
+   957→                              </div>
+   958→                            </li>
+   959→                            <li className="flex items-start">
+   960→                              <CheckCircle className="h-5 w-5 text-green-400 mr-3 mt-0.5" />
+   961→                              <div>
+   962→                                <div className="text-white font-medium">Auto-copy Trades</div>
+   963→                                <div className="text-gray-400 text-sm">Automated position copying</div>
+   964→                              </div>
+   965→                            </li>
+   966→                            <li className="flex items-start">
+   967→                              <CheckCircle className="h-5 w-5 text-green-400 mr-3 mt-0.5" />
+   968→                              <div>
+   969→                                <div className="text-white font-medium">Risk Controls</div>
+   970→                                <div className="text-gray-400 text-sm">Customizable risk parameters</div>
+   971→                              </div>
+   972→                            </li>
+   973→                          </ul>
+   974→                        </div>
+   975→                      </div>
+   976→                    </div>
+   977→                  </CardContent>
+   978→                </Card>
+   979→              </TabsContent>
+   980→            </Tabs>
+   981→          </div>
+   982→        </div>
+   983→      </section>
+   984→
+   985→      {/* Stats Section */}
+   986→      <section className="py-20">
+   987→        <div className="container mx-auto px-4">
+   988→          <div className="grid md:grid-cols-4 gap-8 text-center">
+   989→            <div className="group">
+   990→              <div className="text-4xl md:text-5xl font-bold text-blue-400 mb-2 group-hover:scale-110 transition-transform">
+   991→                $2.5B+
+   992→              </div>
+   993→              <div className="text-gray-300 text-lg">Trading Volume</div>
+   994→              <div className="text-gray-500 text-sm mt-1">Monthly</div>
+   995→            </div>
+   996→            <div className="group">
+   997→              <div className="text-4xl md:text-5xl font-bold text-green-400 mb-2 group-hover:scale-110 transition-transform">
+   998→                150K+
+   999→              </div>
+  1000→              <div className="text-gray-300 text-lg">Active Traders</div>
+  1001→              <div className="text-gray-500 text-sm mt-1">Worldwide</div>
+  1002→            </div>
+  1003→            <div className="group">
+  1004→              <div className="text-4xl md:text-5xl font-bold text-purple-400 mb-2 group-hover:scale-110 transition-transform">
+  1005→                99.9%
+  1006→              </div>
+  1007→              <div className="text-gray-300 text-lg">Uptime</div>
+  1008→              <div className="text-gray-500 text-sm mt-1">SLA Guaranteed</div>
+  1009→            </div>
+  1010→            <div className="group">
+  1011→              <div className="text-4xl md:text-5xl font-bold text-yellow-400 mb-2 group-hover:scale-110 transition-transform">
+  1012→                24/7
+  1013→              </div>
+  1014→              <div className="text-gray-300 text-lg">Support</div>
+  1015→              <div className="text-gray-500 text-sm mt-1">Expert Team</div>
+  1016→            </div>
+  1017→          </div>
+  1018→        </div>
+  1019→      </section>
+  1020→
+  1021→      {/* Testimonials Section */}
+  1022→      <section id="testimonials" className="py-20 bg-black/30">
+  1023→        <div className="container mx-auto px-4">
+  1024→          <div className="text-center mb-16">
+  1025→            <Badge variant="secondary" className="mb-4 bg-gray-800 text-gray-300">
+  1026→              Trader Success Stories
+  1027→            </Badge>
+  1028→            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
+  1029→              What Our Traders Say
+  1030→            </h2>
+  1031→            <p className="text-xl text-gray-400 max-w-3xl mx-auto">
+  1032→              Join thousands of successful traders who have transformed their trading experience
+  1033→            </p>
+  1034→          </div>
+  1035→
+  1036→          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+  1037→            <Card className="bg-gray-800/50 border-gray-700 hover:border-blue-500 transition-all duration-300">
+  1038→              <CardContent className="p-6">
+  1039→                <div className="flex items-center mb-4">
+  1040→                  <div className="flex text-yellow-400">
+  1041→                    {[...Array(5)].map((_, i) => (
+  1042→                      <Star key={i} className="h-4 w-4 fill-current" />
+  1043→                    ))}
+  1044→                  </div>
+  1045→                </div>
+  1046→                <p className="text-gray-300 mb-6 italic">
+  1047→                  "TradeBitcoin has completely transformed my trading strategy. The AI bots have increased my profitability by 40% in just 3 months."
+  1048→                </p>
+  1049→                <div className="flex items-center">
+  1050→                  <div className="h-10 w-10 bg-blue-600 rounded-full flex items-center justify-center mr-3">
+  1051→                    <span className="text-white font-semibold text-sm">JD</span>
+  1052→                  </div>
+  1053→                  <div>
+  1054→                    <div className="text-white font-semibold">John Davis</div>
+  1055→                    <div className="text-gray-400 text-sm">Professional Trader</div>
+  1056→                  </div>
+  1057→                </div>
+  1058→              </CardContent>
+  1059→            </Card>
+  1060→
+  1061→            <Card className="bg-gray-800/50 border-gray-700 hover:border-green-500 transition-all duration-300">
+  1062→              <CardContent className="p-6">
+  1063→                <div className="flex items-center mb-4">
+  1064→                  <div className="flex text-yellow-400">
+  1065→                    {[...Array(5)].map((_, i) => (
+  1066→                      <Star key={i} className="h-4 w-4 fill-current" />
+  1067→                    ))}
+  1068→                  </div>
+  1069→                </div>
+  1070→                <p className="text-gray-300 mb-6 italic">
+  1071→                  "The analytics tools are incredible. Real-time market data and advanced charting have given me insights I never had before."
+  1072→                </p>
+  1073→                <div className="flex items-center">
+  1074→                  <div className="h-10 w-10 bg-green-600 rounded-full flex items-center justify-center mr-3">
+  1075→                    <span className="text-white font-semibold text-sm">SM</span>
+  1076→                  </div>
+  1077→                  <div>
+  1078→                    <div className="text-white font-semibold">Sarah Martinez</div>
+  1079→                    <div className="text-gray-400 text-sm">Day Trader</div>
+  1080→                  </div>
+  1081→                </div>
+  1082→              </CardContent>
+  1083→            </Card>
+  1084→
+  1085→            <Card className="bg-gray-800/50 border-gray-700 hover:border-purple-500 transition-all duration-300">
+  1086→              <CardContent className="p-6">
+  1087→                <div className="flex items-center mb-4">
+  1088→                  <div className="flex text-yellow-400">
+  1089→                    {[...Array(5)].map((_, i) => (
+  1090→                      <Star key={i} className="h-4 w-4 fill-current" />
+  1091→                    ))}
+  1092→                  </div>
+  1093→                </div>
+  1094→                <p className="text-gray-300 mb-6 italic">
+  1095→                  "As an institutional trader, I need reliability and speed. TradeBitcoin delivers both with exceptional security and support."
+  1096→                </p>
+  1097→                <div className="flex items-center">
+  1098→                  <div className="h-10 w-10 bg-purple-600 rounded-full flex items-center justify-center mr-3">
+  1099→                    <span className="text-white font-semibold text-sm">MR</span>
+  1100→                  </div>
+  1101→                  <div>
+  1102→                    <div className="text-white font-semibold">Michael Rodriguez</div>
+  1103→                    <div className="text-gray-400 text-sm">Institutional Trader</div>
+  1104→                  </div>
+  1105→                </div>
+  1106→              </CardContent>
+  1107→            </Card>
+  1108→          </div>
+  1109→        </div>
+  1110→      </section>
+  1111→
+  1112→      {/* Pricing Section */}
+  1113→      <section id="pricing" className="py-20">
+  1114→        <div className="container mx-auto px-4">
+  1115→          <div className="text-center mb-16">
+  1116→            <Badge variant="secondary" className="mb-4 bg-gray-800 text-gray-300">
+  1117→              Simple, Transparent Pricing
+  1118→            </Badge>
+  1119→            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
+  1120→              Choose Your Trading Plan
+  1121→            </h2>
+  1122→            <p className="text-xl text-gray-400 max-w-3xl mx-auto">
+  1123→              From beginners to institutional traders, we have the right solution for everyone
+  1124→            </p>
+  1125→          </div>
+  1126→
+  1127→          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+  1128→            {/* Starter Plan */}
+  1129→            <Card className="bg-gray-800/50 border-gray-700 relative hover:border-blue-500 transition-all duration-300">
+  1130→              <CardHeader className="text-center">
+  1131→                <div className="flex justify-center mb-4">
+  1132→                  <div className="h-12 w-12 bg-blue-600 rounded-full flex items-center justify-center">
+  1133→                    <span className="text-white font-bold text-xl">$</span>
+  1134→                  </div>
+  1135→                </div>
+  1136→                <CardTitle className="text-white text-2xl">Starter</CardTitle>
+  1137→                <CardDescription className="text-gray-400">
+  1138→                  Perfect for beginners and casual traders
+  1139→                </CardDescription>
+  1140→                <div className="mt-4">
+  1141→                  <span className="text-4xl font-bold text-white">$29</span>
+  1142→                  <span className="text-gray-400">/month</span>
+  1143→                </div>
+  1144→              </CardHeader>
+  1145→              <CardContent className="space-y-4">
+  1146→                <ul className="space-y-3">
+  1147→                  <li className="flex items-center text-gray-300">
+  1148→                    <CheckCircle className="h-4 w-4 text-green-400 mr-3" />
+  1149→                    Real-time market data
+  1150→                  </li>
+  1151→                  <li className="flex items-center text-gray-300">
+  1152→                    <CheckCircle className="h-4 w-4 text-green-400 mr-3" />
+  1153→                    Basic trading interface
+  1154→                  </li>
+  1155→                  <li className="flex items-center text-gray-300">
+  1156→                    <CheckCircle className="h-4 w-4 text-green-400 mr-3" />
+  1157→                    Portfolio tracking
+  1158→                  </li>
+  1159→                  <li className="flex items-center text-gray-300">
+  1160→                    <CheckCircle className="h-4 w-4 text-green-400 mr-3" />
+  1161→                    1 trading bot
+  1162→                  </li>
+  1163→                  <li className="flex items-center text-gray-300">
+  1164→                    <CheckCircle className="h-4 w-4 text-green-400 mr-3" />
+  1165→                    Mobile trading app
+  1166→                  </li>
+  1167→                  <li className="flex items-center text-gray-300">
+  1168→                    <CheckCircle className="h-4 w-4 text-green-400 mr-3" />
+  1169→                    Email support
+  1170→                  </li>
+  1171→                </ul>
+  1172→                <Button variant="outline" className="w-full border-gray-600 hover:border-gray-500">
+  1173→                  Get Started
+  1174→                </Button>
+  1175→              </CardContent>
+  1176→            </Card>
+  1177→
+  1178→            {/* Professional Plan */}
+  1179→            <Card className="bg-gray-800/50 border-orange-500 relative ring-2 ring-orange-500 hover:ring-orange-400 transition-all duration-300">
+  1180→              <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+  1181→                <Badge className="bg-orange-500 text-white px-4 py-2">
+  1182→                  Most Popular
+  1183→                </Badge>
+  1184→              </div>
+  1185→              <CardHeader className="text-center">
+  1186→                <div className="flex justify-center mb-4">
+  1187→                  <div className="h-12 w-12 bg-green-600 rounded-full flex items-center justify-center">
+  1188→                    <TrendingUp className="h-6 w-6 text-white" />
+  1189→                  </div>
+  1190→                </div>
+  1191→                <CardTitle className="text-white text-2xl">Professional</CardTitle>
+  1192→                <CardDescription className="text-gray-400">
+  1193→                  For serious traders and active investors
+  1194→                </CardDescription>
+  1195→                <div className="mt-4">
+  1196→                  <span className="text-4xl font-bold text-white">$99</span>
+  1197→                  <span className="text-gray-400">/month</span>
+  1198→                </div>
+  1199→              </CardHeader>
+  1200→              <CardContent className="space-y-4">
+  1201→                <ul className="space-y-3">
+  1202→                  <li className="flex items-center text-gray-300">
+  1203→                    <CheckCircle className="h-4 w-4 text-green-400 mr-3" />
+  1204→                    Everything in Starter
+  1205→                  </li>
+  1206→                  <li className="flex items-center text-gray-300">
+  1207→                    <CheckCircle className="h-4 w-4 text-green-400 mr-3" />
+  1208→                    5 trading bots
+  1209→                  </li>
+  1210→                  <li className="flex items-center text-gray-300">
+  1211→                    <CheckCircle className="h-4 w-4 text-green-400 mr-3" />
+  1212→                    Advanced charting
+  1213→                  </li>
+  1214→                  <li className="flex items-center text-gray-300">
+  1215→                    <CheckCircle className="h-4 w-4 text-green-400 mr-3" />
+  1216→                    API access
+  1217→                  </li>
+  1218→                  <li className="flex items-center text-gray-300">
+  1219→                    <CheckCircle className="h-4 w-4 text-green-400 mr-3" />
+  1220→                    Backtesting engine
+  1221→                  </li>
+  1222→                  <li className="flex items-center text-gray-300">
+  1223→                    <CheckCircle className="h-4 w-4 text-green-400 mr-3" />
+  1224→                    Priority support
+  1225→                  </li>
+  1226→                </ul>
+  1227→                <Button className="w-full bg-orange-500 hover:bg-orange-600">
+  1228→                  Start Free Trial
+  1229→                </Button>
+  1230→              </CardContent>
+  1231→            </Card>
+  1232→
+  1233→            {/* Enterprise Plan */}
+  1234→            <Card className="bg-gray-800/50 border-gray-700 relative hover:border-purple-500 transition-all duration-300">
+  1235→              <CardHeader className="text-center">
+  1236→                <div className="flex justify-center mb-4">
+  1237→                  <div className="h-12 w-12 bg-purple-600 rounded-full flex items-center justify-center">
+  1238→                    <Crown className="h-6 w-6 text-white" />
+  1239→                  </div>
+  1240→                </div>
+  1241→                <CardTitle className="text-white text-2xl">Enterprise</CardTitle>
+  1242→                <CardDescription className="text-gray-400">
+  1243→                  For institutions and high-volume traders
+  1244→                </CardDescription>
+  1245→                <div className="mt-4">
+  1246→                  <span className="text-4xl font-bold text-white">$299</span>
+  1247→                  <span className="text-gray-400">/month</span>
+  1248→                </div>
+  1249→              </CardHeader>
+  1250→              <CardContent className="space-y-4">
+  1251→                <ul className="space-y-3">
+  1252→                  <li className="flex items-center text-gray-300">
+  1253→                    <CheckCircle className="h-4 w-4 text-green-400 mr-3" />
+  1254→                    Everything in Professional
+  1255→                  </li>
+  1256→                  <li className="flex items-center text-gray-300">
+  1257→                    <CheckCircle className="h-4 w-4 text-green-400 mr-3" />
+  1258→                    Unlimited trading bots
+  1259→                  </li>
+  1260→                  <li className="flex items-center text-gray-300">
+  1261→                    <CheckCircle className="h-4 w-4 text-green-400 mr-3" />
+  1262→                    Full API access
+  1263→                  </li>
+  1264→                  <li className="flex items-center text-gray-300">
+  1265→                    <CheckCircle className="h-4 w-4 text-green-400 mr-3" />
+  1266→                    Custom bot development
+  1267→                  </li>
+  1268→                  <li className="flex items-center text-gray-300">
+  1269→                    <CheckCircle className="h-4 w-4 text-green-400 mr-3" />
+  1270→                    24/7 dedicated support
+  1271→                  </li>
+  1272→                  <li className="flex items-center text-gray-300">
+  1273→                    <CheckCircle className="h-4 w-4 text-green-400 mr-3" />
+  1274→                    15+ exchanges
+  1275→                  </li>
+  1276→                </ul>
+  1277→                <Button variant="outline" className="w-full border-gray-600 hover:border-gray-500">
+  1278→                  Contact Sales
+  1279→                </Button>
+  1280→              </CardContent>
+  1281→            </Card>
+  1282→          </div>
+  1283→
+  1284→          <div className="text-center mt-12">
+  1285→            <p className="text-gray-400 mb-4">
+  1286→              All plans include a 14-day free trial • No credit card required
+  1287→            </p>
+  1288→            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+  1289→              <Badge variant="secondary" className="bg-green-100 text-green-800">
+  1290→                Save 20% with annual billing
+  1291→              </Badge>
+  1292→              <Link href="/pricing" className="text-blue-400 hover:text-blue-300 underline">
+  1293→                View detailed pricing →
+  1294→              </Link>
+  1295→            </div>
+  1296→          </div>
+  1297→        </div>
+  1298→      </section>
+  1299→
+  1300→      {/* Final CTA Section */}
+  1301→      <section className="py-20 bg-gradient-to-r from-blue-600/20 to-purple-600/20">
+  1302→        <div className="container mx-auto px-4 text-center">
+  1303→          <div className="max-w-4xl mx-auto">
+  1304→            <Badge variant="secondary" className="mb-4 bg-gray-800 text-gray-300">
+  1305→              Ready to Get Started?
+  1306→            </Badge>
+  1307→            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
+  1308→              Join Thousands of Successful Traders
+  1309→            </h2>
+  1310→            <p className="text-xl text-gray-300 mb-8">
+  1311→              Start your free 14-day trial today. No credit card required. Cancel anytime.
+  1312→            </p>
+  1313→            <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
+  1314→              <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-4 h-auto group">
+  1315→                Start Free Trial
+  1316→                <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+  1317→              </Button>
+  1318→              <Button size="lg" variant="outline" className="text-lg px-8 py-4 h-auto border-gray-600 hover:border-gray-500">
+  1319→                Schedule Demo
+  1320→              </Button>
+  1321→            </div>
+  1322→            
+  1323→            <div className="mt-12 flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-8 text-gray-400">
+  1324→              <div className="flex items-center space-x-2">
+  1325→                <Shield className="h-5 w-5 text-green-400" />
+  1326→                <span>14-Day Free Trial</span>
+  1327→              </div>
+  1328→              <div className="flex items-center space-x-2">
+  1329→                <Lock className="h-5 w-5 text-blue-400" />
+  1330→                <span>No Credit Card Required</span>
+  1331→              </div>
+  1332→              <div className="flex items-center space-x-2">
+  1333→                <Heart className="h-5 w-5 text-red-400" />
+  1334→                <span>Cancel Anytime</span>
+  1335→              </div>
+  1336→            </div>
+  1337→          </div>
+  1338→        </div>
+  1339→      </section>
+  1340→
+  1341→      {/* Footer */}
+  1342→      <footer className="bg-gray-900 border-t border-gray-800 py-12">
+  1343→        <div className="container mx-auto px-4">
+  1344→          <div className="grid md:grid-cols-4 gap-8 mb-8">
+  1345→            <div>
+  1346→              <div className="flex items-center space-x-2 mb-4">
+  1347→                <div className="h-8 w-8 bg-blue-600 rounded-lg flex items-center justify-center">
+  1348→                  <BarChart3 className="h-5 w-5 text-white" />
+  1349→                </div>
+  1350→                <span className="text-white font-bold text-xl">TradeBitcoin</span>
+  1351→              </div>
+  1352→              <p className="text-gray-400 text-sm">
+  1353→                Advanced cryptocurrency trading platform powered by AI and machine learning.
+  1354→              </p>
+  1355→            </div>
+  1356→            
+  1357→            <div>
+  1358→              <h3 className="text-white font-semibold mb-4">Product</h3>
+  1359→              <ul className="space-y-2 text-gray-400 text-sm">
+  1360→                <li><Link href="#features" className="hover:text-white transition-colors">Features</Link></li>
+  1361→                <li><Link href="#pricing" className="hover:text-white transition-colors">Pricing</Link></li>
+  1362→                <li><Link href="#demo" className="hover:text-white transition-colors">Demo</Link></li>
+  1363→                <li className="relative group">
+  1364→                  <Link href="/api" className="hover:text-white transition-colors flex items-center">
+  1365→                    API
+  1366→                    <ChevronDown className="ml-1 h-4 w-4" />
+  1367→                  </Link>
+  1368→                  <div className="absolute left-0 mt-2 w-64 bg-gray-800 border border-gray-700 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+  1369→                    <div className="p-2">
+  1370→                      <Link href="/api" className="block px-3 py-2 text-sm text-gray-300 hover:bg-gray-700 hover:text-white rounded">
+  1371→                        API Overview
+  1372→                      </Link>
+  1373→                      <Link href="/swagger" className="block px-3 py-2 text-sm text-gray-300 hover:bg-gray-700 hover:text-white rounded">
+  1374→                        Swagger UI
+  1375→                      </Link>
+  1376→                      <Link href="/api-docs" className="block px-3 py-2 text-sm text-gray-300 hover:bg-gray-700 hover:text-white rounded">
+  1377→                        API Documentation
+  1378→                      </Link>
+  1379→                      <Link href="/api-reference" className="block px-3 py-2 text-sm text-gray-300 hover:bg-gray-700 hover:text-white rounded">
+  1380→                        API Reference
+  1381→                      </Link>
+  1382→                      <Link href="/api/openapi" className="block px-3 py-2 text-sm text-gray-300 hover:bg-gray-700 hover:text-white rounded">
+  1383→                        OpenAPI Spec
+  1384→                      </Link>
+  1385→                    </div>
+  1386→                  </div>
+  1387→                </li>
+  1388→              </ul>
+  1389→            </div>
+  1390→            
+  1391→            <div>
+  1392→              <h3 className="text-white font-semibold mb-4">Company</h3>
+  1393→              <ul className="space-y-2 text-gray-400 text-sm">
+  1394→                <li><Link href="/about" className="hover:text-white transition-colors">About</Link></li>
+  1395→                <li><Link href="/blog" className="hover:text-white transition-colors">Blog</Link></li>
+  1396→                <li><Link href="/careers" className="hover:text-white transition-colors">Careers</Link></li>
+  1397→                <li><Link href="/contact" className="hover:text-white transition-colors">Contact</Link></li>
+  1398→              </ul>
+  1399→            </div>
+  1400→            
+  1401→            <div>
+  1402→              <h3 className="text-white font-semibold mb-4">Legal</h3>
+  1403→              <ul className="space-y-2 text-gray-400 text-sm">
+  1404→                <li><Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
+  1405→                <li><Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link></li>
+  1406→                <li><Link href="/security" className="hover:text-white transition-colors">Security</Link></li>
+  1407→                <li><Link href="/compliance" className="hover:text-white transition-colors">Compliance</Link></li>
+  1408→              </ul>
+  1409→            </div>
+  1410→          </div>
+  1411→          
+  1412→          <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center">
+  1413→            <p className="text-gray-400 text-sm mb-4 md:mb-0">
+  1414→              © 2024 TradeBitcoin. All rights reserved.
+  1415→            </p>
+  1416→            <div className="flex space-x-6">
+  1417→              <Link href="#" className="text-gray-400 hover:text-white transition-colors">
+  1418→                <Twitter className="h-5 w-5" />
+  1419→              </Link>
+  1420→              <Link href="#" className="text-gray-400 hover:text-white transition-colors">
+  1421→                <Linkedin className="h-5 w-5" />
+  1422→              </Link>
+  1423→              <Link href="#" className="text-gray-400 hover:text-white transition-colors">
+  1424→                <Github className="h-5 w-5" />
+  1425→              </Link>
+  1426→              <Link href="#" className="text-gray-400 hover:text-white transition-colors">
+  1427→                <MessageSquare className="h-5 w-5" />
+  1428→              </Link>
+  1429→            </div>
+  1430→          </div>
+  1431→        </div>
+  1432→      </footer>
+  1433→    </div>
+  1434→  )
+  1435→}

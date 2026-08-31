@@ -71,7 +71,7 @@ export function DashboardNav({ user, dashboardType }: DashboardNavProps) {
         <div className="flex items-center gap-4">
           <Link href="/" className="flex items-center gap-2">
             <BarChart3 className="h-6 w-6 text-primary" />
-            <span className="font-bold text-xl">Botfolio</span>
+            <span className="font-bold text-xl">TradeBitcoin</span>
           </Link>
           <Badge variant="outline" className="gap-1 hidden sm:flex">
             <span className="text-sm">{getDashboardIcon()}</span>
