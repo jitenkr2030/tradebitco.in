@@ -87,16 +87,12 @@ export default function HomePage() {
             </div>
             
             <div className="flex items-center space-x-4">
-              <Link href="/login">
-                <Button variant="ghost" className="text-gray-300 hover:text-white">
-                  Sign In
-                </Button>
-              </Link>
-              <Link href="/login">
-                <Button className="bg-blue-600 hover:bg-blue-700">
-                  Get Started
-                </Button>
-              </Link>
+              <Button asChild variant="ghost" className="text-gray-300 hover:text-white">
+                <Link href="/login">Sign In</Link>
+              </Button>
+              <Button asChild className="bg-blue-600 hover:bg-blue-700">
+                <Link href="/login">Get Started</Link>
+              </Button>
             </div>
           </div>
         </div>
@@ -119,13 +115,13 @@ export default function HomePage() {
                 </p>
               </div>
             </div>
-            <Link href="/mobile">
-              <Button variant="secondary" className="bg-white text-green-600 hover:bg-gray-100 text-sm font-semibold px-6 py-3 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200">
+            <Button asChild variant="secondary" className="bg-white text-green-600 hover:bg-gray-100 text-sm font-semibold px-6 py-3 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200">
+              <Link href="/mobile">
                 <Download className="mr-2 h-4 w-4" />
                 Download Now
                 <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </div>
@@ -193,18 +189,18 @@ export default function HomePage() {
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-8">
-              <Link href="/login">
-                <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-4 h-auto group">
+              <Button asChild size="lg" className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-4 h-auto group">
+                <Link href="/login">
                   Start Trading Free
                   <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
-                </Button>
-              </Link>
-              <a href="#demo">
-                <Button size="lg" variant="outline" className="text-lg px-8 py-4 h-auto border-gray-600 hover:border-gray-500">
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="text-lg px-8 py-4 h-auto border-gray-600 hover:border-gray-500">
+                <a href="#demo">
                   <Play className="mr-2 h-5 w-5" />
                   Watch Demo
-                </Button>
-              </a>
+                </a>
+              </Button>
             </div>
 
             {/* PROMINENT Mobile App Download Button */}
@@ -218,16 +214,17 @@ export default function HomePage() {
               </div>
               
               <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                <Link href="/mobile" className="flex-1 max-w-md">
-                  <Button 
-                    size="lg" 
-                    className="w-full bg-white text-green-700 hover:bg-gray-100 text-xl px-8 py-6 h-auto group shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 border-2 border-green-300"
-                  >
+                <Button 
+                  asChild
+                  size="lg" 
+                  className="flex-1 max-w-md w-full bg-white text-green-700 hover:bg-gray-100 text-xl px-8 py-6 h-auto group shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 border-2 border-green-300"
+                >
+                  <Link href="/mobile">
                     <Download className="mr-3 h-7 w-7" />
                     <span className="font-bold">Download Mobile App</span>
                     <ArrowRight className="ml-3 h-7 w-7 group-hover:translate-x-1 transition-transform" />
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
               
               <div className="mt-6 text-center">
@@ -1177,11 +1174,9 @@ export default function HomePage() {
                     Email support
                   </li>
                 </ul>
-                <Link href="/login" className="block">
-                  <Button variant="outline" className="w-full border-gray-600 hover:border-gray-500">
-                    Get Started
-                  </Button>
-                </Link>
+                <Button asChild variant="outline" className="w-full border-gray-600 hover:border-gray-500">
+                  <Link href="/login">Get Started</Link>
+                </Button>
               </CardContent>
             </Card>
 
@@ -1234,11 +1229,9 @@ export default function HomePage() {
                     Priority support
                   </li>
                 </ul>
-                <Link href="/login" className="block">
-                  <Button className="w-full bg-orange-500 hover:bg-orange-600">
-                    Start Free Trial
-                  </Button>
-                </Link>
+                <Button asChild className="w-full bg-orange-500 hover:bg-orange-600">
+                  <Link href="/login">Start Free Trial</Link>
+                </Button>
               </CardContent>
             </Card>
 
@@ -1286,11 +1279,9 @@ export default function HomePage() {
                     15+ exchanges
                   </li>
                 </ul>
-                <Link href="/contact" className="block">
-                  <Button variant="outline" className="w-full border-gray-600 hover:border-gray-500">
-                    Contact Sales
-                  </Button>
-                </Link>
+                <Button asChild variant="outline" className="w-full border-gray-600 hover:border-gray-500">
+                  <Link href="/contact">Contact Sales</Link>
+                </Button>
               </CardContent>
             </Card>
           </div>
@@ -1325,17 +1316,15 @@ export default function HomePage() {
               Start your free 14-day trial today. No credit card required. Cancel anytime.
             </p>
             <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
-              <Link href="/login">
-                <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-4 h-auto group">
+              <Button asChild size="lg" className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-4 h-auto group">
+                <Link href="/login">
                   Start Free Trial
                   <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
-                </Button>
-              </Link>
-              <Link href="/contact">
-                <Button size="lg" variant="outline" className="text-lg px-8 py-4 h-auto border-gray-600 hover:border-gray-500">
-                  Schedule Demo
-                </Button>
-              </Link>
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="text-lg px-8 py-4 h-auto border-gray-600 hover:border-gray-500">
+                <Link href="/contact">Schedule Demo</Link>
+              </Button>
             </div>
             
             <div className="mt-12 flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-8 text-gray-400">
