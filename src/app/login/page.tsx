@@ -91,8 +91,9 @@ export default function LoginPage() {
       const data = await response.json()
 
       if (response.ok) {
-        // Redirect to the appropriate dashboard
-        window.location.href = data.redirectUrl
+        // Redirect to the appropriate dashboard (fallback to /dashboard)
+        const redirectUrl = data.redirectUrl || '/dashboard'
+        window.location.href = redirectUrl
       } else {
         setError(data.error || 'Login failed')
       }
@@ -131,15 +132,15 @@ export default function LoginPage() {
         },
         body: JSON.stringify({
           ...registerForm,
-          csrfToken
         }),
       })
 
       const data = await response.json()
 
       if (response.ok) {
-        // Redirect to the appropriate dashboard
-        window.location.href = data.redirectUrl
+        // Redirect to the appropriate dashboard (fallback to /dashboard)
+        const redirectUrl = data.redirectUrl || '/dashboard'
+        window.location.href = redirectUrl
       } else {
         setError(data.error || 'Registration failed')
       }
