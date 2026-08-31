@@ -1,29 +1,49 @@
-import { createClient } from 'redis'
+import { createClient, type RedisClientType } from 'redis'
 
-// Redis client configuration
-const redisClient = createClient({
-  url: process.env.REDIS_URL || 'redis://localhost:6379',
-  socket: {
-    reconnectStrategy: (retries) => Math.min(retries * 50, 1000),
-  },
-})
+// Redis client - created lazily only when REDIS_URL is available
+let redisClient: RedisClientType | null = null
+let isConnected = false
 
-// Redis connection event handlers
-redisClient.on('error', (err) => {
-  console.error('Redis Client Error:', err)
-})
+/**
+ * Lazily create and connect the Redis client.
+ * Returns null if REDIS_URL is not configured (e.g. during build or without Redis).
+ */
+function getRedisClient(): RedisClientType | null {
+  if (!process.env.REDIS_URL) {
+    return null
+  }
 
-redisClient.on('connect', () => {
-  console.log('Connected to Redis')
-})
+  if (redisClient) {
+    return redisClient
+  }
 
-redisClient.on('reconnecting', () => {
-  console.log('Reconnecting to Redis...')
-})
+  redisClient = createClient({
+    url: process.env.REDIS_URL,
+    socket: {
+      reconnectStrategy: (retries) => Math.min(retries * 50, 1000),
+    },
+  })
 
-redisClient.on('ready', () => {
-  console.log('Redis client is ready')
-})
+  redisClient.on('error', (err) => {
+    console.error('Redis Client Error:', err)
+    isConnected = false
+  })
+
+  redisClient.on('connect', () => {
+    console.log('Connected to Redis')
+  })
+
+  redisClient.on('reconnecting', () => {
+    console.log('Reconnecting to Redis...')
+  })
+
+  redisClient.on('ready', () => {
+    console.log('Redis client is ready')
+    isConnected = true
+  })
+
+  return redisClient
+}
 
 // Interface for cache options
 interface CacheOptions {
@@ -33,34 +53,37 @@ interface CacheOptions {
 
 // Cache service class
 export class RedisCacheService {
-  private isConnected = false
+  /**
+   * Ensure Redis client is connected before operations.
+   * Returns false if Redis is not available.
+   */
+  private async ensureConnected(): Promise<boolean> {
+    const client = getRedisClient()
+    if (!client) return false
 
-  constructor() {
-    this.connect()
-  }
-
-  private async connect() {
-    try {
-      await redisClient.connect()
-      this.isConnected = true
-    } catch (error) {
-      console.error('Failed to connect to Redis:', error)
-      this.isConnected = false
+    if (!isConnected) {
+      try {
+        await client.connect()
+        isConnected = true
+      } catch {
+        isConnected = false
+      }
     }
+    return isConnected
   }
 
   /**
    * Get value from cache
    */
   async get<T>(key: string, options?: CacheOptions): Promise<T | null> {
-    if (!this.isConnected) {
+    if (!(await this.ensureConnected())) {
       return null
     }
 
     try {
       const fullKey = options?.keyPrefix ? `${options.keyPrefix}:${key}` : key
-      const value = await redisClient.get(fullKey)
-      
+      const value = await redisClient!.get(fullKey)
+
       if (!value) {
         return null
       }
@@ -76,18 +99,18 @@ export class RedisCacheService {
    * Set value in cache
    */
   async set<T>(key: string, value: T, options?: CacheOptions): Promise<void> {
-    if (!this.isConnected) {
+    if (!(await this.ensureConnected())) {
       return
     }
 
     try {
       const fullKey = options?.keyPrefix ? `${options.keyPrefix}:${key}` : key
       const serializedValue = JSON.stringify(value)
-      
+
       if (options?.ttl) {
-        await redisClient.setEx(fullKey, options.ttl, serializedValue)
+        await redisClient!.setEx(fullKey, options.ttl, serializedValue)
       } else {
-        await redisClient.set(fullKey, serializedValue)
+        await redisClient!.set(fullKey, serializedValue)
       }
     } catch (error) {
       console.error('Cache set error:', error)
@@ -98,13 +121,13 @@ export class RedisCacheService {
    * Delete value from cache
    */
   async delete(key: string, options?: CacheOptions): Promise<void> {
-    if (!this.isConnected) {
+    if (!(await this.ensureConnected())) {
       return
     }
 
     try {
       const fullKey = options?.keyPrefix ? `${options.keyPrefix}:${key}` : key
-      await redisClient.del(fullKey)
+      await redisClient!.del(fullKey)
     } catch (error) {
       console.error('Cache delete error:', error)
     }
@@ -114,18 +137,18 @@ export class RedisCacheService {
    * Clear all cache with optional prefix
    */
   async clear(options?: CacheOptions): Promise<void> {
-    if (!this.isConnected) {
+    if (!(await this.ensureConnected())) {
       return
     }
 
     try {
       if (options?.keyPrefix) {
-        const keys = await redisClient.keys(`${options.keyPrefix}:*`)
+        const keys = await redisClient!.keys(`${options.keyPrefix}:*`)
         if (keys.length > 0) {
-          await redisClient.del(keys)
+          await redisClient!.del(keys)
         }
       } else {
-        await redisClient.flushDb()
+        await redisClient!.flushDb()
       }
     } catch (error) {
       console.error('Cache clear error:', error)
@@ -136,13 +159,13 @@ export class RedisCacheService {
    * Check if key exists in cache
    */
   async exists(key: string, options?: CacheOptions): Promise<boolean> {
-    if (!this.isConnected) {
+    if (!(await this.ensureConnected())) {
       return false
     }
 
     try {
       const fullKey = options?.keyPrefix ? `${options.keyPrefix}:${key}` : key
-      const result = await redisClient.exists(fullKey)
+      const result = await redisClient!.exists(fullKey)
       return result === 1
     } catch (error) {
       console.error('Cache exists error:', error)
@@ -154,13 +177,13 @@ export class RedisCacheService {
    * Get TTL for a key
    */
   async ttl(key: string, options?: CacheOptions): Promise<number> {
-    if (!this.isConnected) {
+    if (!(await this.ensureConnected())) {
       return -1
     }
 
     try {
       const fullKey = options?.keyPrefix ? `${options.keyPrefix}:${key}` : key
-      return await redisClient.ttl(fullKey)
+      return await redisClient!.ttl(fullKey)
     } catch (error) {
       console.error('Cache TTL error:', error)
       return -1
@@ -171,13 +194,13 @@ export class RedisCacheService {
    * Set TTL for a key
    */
   async expire(key: string, ttl: number, options?: CacheOptions): Promise<void> {
-    if (!this.isConnected) {
+    if (!(await this.ensureConnected())) {
       return
     }
 
     try {
       const fullKey = options?.keyPrefix ? `${options.keyPrefix}:${key}` : key
-      await redisClient.expire(fullKey, ttl)
+      await redisClient!.expire(fullKey, ttl)
     } catch (error) {
       console.error('Cache expire error:', error)
     }
@@ -187,13 +210,13 @@ export class RedisCacheService {
    * Increment value in cache
    */
   async increment(key: string, increment = 1, options?: CacheOptions): Promise<number> {
-    if (!this.isConnected) {
+    if (!(await this.ensureConnected())) {
       return 0
     }
 
     try {
       const fullKey = options?.keyPrefix ? `${options.keyPrefix}:${key}` : key
-      return await redisClient.incrBy(fullKey, increment)
+      return await redisClient!.incrBy(fullKey, increment)
     } catch (error) {
       console.error('Cache increment error:', error)
       return 0
@@ -204,14 +227,14 @@ export class RedisCacheService {
    * Get multiple values from cache
    */
   async mget<T>(keys: string[], options?: CacheOptions): Promise<(T | null)[]> {
-    if (!this.isConnected) {
+    if (!(await this.ensureConnected())) {
       return keys.map(() => null)
     }
 
     try {
       const fullKeys = keys.map(key => options?.keyPrefix ? `${options.keyPrefix}:${key}` : key)
-      const values = await redisClient.mGet(fullKeys)
-      
+      const values = await redisClient!.mGet(fullKeys)
+
       return values.map(value => {
         if (!value) return null
         try {
@@ -230,25 +253,25 @@ export class RedisCacheService {
    * Set multiple values in cache
    */
   async mset<T>(keyValuePairs: [string, T][], options?: CacheOptions): Promise<void> {
-    if (!this.isConnected) {
+    if (!(await this.ensureConnected())) {
       return
     }
 
     try {
       const pairs: string[] = []
-      
+
       for (const [key, value] of keyValuePairs) {
         const fullKey = options?.keyPrefix ? `${options.keyPrefix}:${key}` : key
         pairs.push(fullKey, JSON.stringify(value))
       }
-      
-      await redisClient.mSet(pairs)
-      
+
+      await redisClient!.mSet(pairs)
+
       // Set TTL if provided
       if (options?.ttl) {
         for (const [key] of keyValuePairs) {
           const fullKey = options?.keyPrefix ? `${options.keyPrefix}:${key}` : key
-          await redisClient.expire(fullKey, options.ttl)
+          await redisClient!.expire(fullKey, options.ttl)
         }
       }
     } catch (error) {
@@ -265,7 +288,7 @@ export class RedisCacheService {
     memoryUsage: string
     hitRate?: number
   }> {
-    if (!this.isConnected) {
+    if (!(await this.ensureConnected())) {
       return {
         connected: false,
         keyCount: 0,
@@ -274,13 +297,13 @@ export class RedisCacheService {
     }
 
     try {
-      const info = await redisClient.info('memory')
-      const keyCount = await redisClient.dbSize()
-      
+      const info = await redisClient!.info('memory')
+      const keyCount = await redisClient!.dbSize()
+
       // Parse memory usage from Redis info
       const memoryMatch = info.match(/used_memory_human:([^\r\n]+)/)
       const memoryUsage = memoryMatch ? memoryMatch[1] : '0B'
-      
+
       return {
         connected: true,
         keyCount,
@@ -300,10 +323,10 @@ export class RedisCacheService {
    * Close Redis connection
    */
   async disconnect(): Promise<void> {
-    if (this.isConnected) {
+    if (isConnected && redisClient) {
       try {
         await redisClient.quit()
-        this.isConnected = false
+        isConnected = false
       } catch (error) {
         console.error('Redis disconnect error:', error)
       }
@@ -314,7 +337,7 @@ export class RedisCacheService {
    * Check if Redis is connected
    */
   isRedisConnected(): boolean {
-    return this.isConnected
+    return isConnected
   }
 }
 

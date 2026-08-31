@@ -102,7 +102,10 @@ export class MonitoringService {
 
   constructor() {
     this.initializeDefaultAlertRules()
-    this.startMonitoring()
+    // Only start monitoring at runtime, not during build
+    if (typeof window !== 'undefined' || process.env.NODE_ENV === 'production') {
+      this.startMonitoring()
+    }
   }
 
   /**
