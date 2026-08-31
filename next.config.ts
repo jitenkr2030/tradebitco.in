@@ -25,7 +25,6 @@ const nextConfig: NextConfig = {
 
   // Experimental features
   experimental: {
-    optimizeCss: true,
     optimizePackageImports: [
       'lucide-react',
       '@radix-ui/react-*',
@@ -59,10 +58,6 @@ const nextConfig: NextConfig = {
           {
             key: 'Referrer-Policy',
             value: 'origin-when-cross-origin',
-          },
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable',
           },
           // PWA headers
           {
@@ -104,9 +99,6 @@ const nextConfig: NextConfig = {
 
     return config;
   },
-
-  // Build output configuration for Vercel
-  output: 'standalone',
 
   // Disable source maps in production for security
   productionBrowserSourceMaps: false,

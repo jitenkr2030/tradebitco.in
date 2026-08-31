@@ -172,21 +172,21 @@ export default function HelpPage() {
       description: "Step-by-step video guides",
       icon: <Video className="h-8 w-8 text-red-600" />,
       action: "Watch Videos",
-      link: "/tutorials"
+      link: "/education"
     },
     {
       title: "User Guides",
       description: "Comprehensive written guides",
       icon: <BookOpen className="h-8 w-8 text-blue-600" />,
       action: "Read Guides",
-      link: "/guides"
+      link: "/education"
     },
     {
       title: "API Documentation",
       description: "Technical API reference",
       icon: <FileText className="h-8 w-8 text-purple-600" />,
       action: "View Docs",
-      link: "/docs/api"
+      link: "/api-docs"
     },
     {
       title: "Community Forum",
@@ -204,7 +204,7 @@ export default function HelpPage() {
       icon: <MessageCircle className="h-6 w-6 text-blue-600" />,
       availability: "Available 24/7",
       action: "Start Chat",
-      link: "/chat"
+      link: "/contact"
     },
     {
       title: "Email Support",
@@ -449,7 +449,7 @@ export default function HelpPage() {
           </div>
 
           <div className="text-center">
-            <Link href="/status">
+            <Link href="/api/health">
               <Button variant="outline" className="mr-4">
                 <ExternalLink className="h-4 w-4 mr-2" />
                 View Detailed Status

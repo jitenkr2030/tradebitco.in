@@ -317,7 +317,7 @@ export default function BlogPostPage() {
             </Button>
             {canEdit && (
               <>
-                <Link href={`/blog/admin/edit/${post.id}`}>
+                <Link href={"/dashboard"}>
                   <Button variant="outline" size="sm">
                     <Edit className="h-4 w-4 mr-2" />
                     Edit

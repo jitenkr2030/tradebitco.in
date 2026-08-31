@@ -261,7 +261,7 @@ export default function PortfolioPage() {
             <Download className="h-4 w-4 mr-2" />
             Export
           </Button>
-          <Button onClick={() => router.push('/portfolio/create')}>
+          <Button onClick={() => router.push('/portfolio')}>
             <Plus className="h-4 w-4 mr-2" />
             New Portfolio
           </Button>
@@ -407,7 +407,7 @@ export default function PortfolioPage() {
               <p className="text-gray-600 mb-4">
                 Create your first portfolio to start tracking your investments and performance
               </p>
-              <Button onClick={() => router.push('/portfolio/create')}>
+              <Button onClick={() => router.push('/portfolio')}>
                 <Plus className="h-4 w-4 mr-2" />
                 Create Your First Portfolio
               </Button>
@@ -433,7 +433,7 @@ export default function PortfolioPage() {
           <TabsContent value="overview" className="space-y-4">
             <PortfolioOverview
               portfolios={portfolios}
-              onCreatePortfolio={() => router.push('/portfolio/create')}
+              onCreatePortfolio={() => router.push('/portfolio')}
               onRefresh={loadPortfolios}
               isLoading={isLoading}
             />

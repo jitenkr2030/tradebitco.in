@@ -148,7 +148,7 @@ export default function BlogPage() {
           {/* Admin Actions */}
           {session?.user?.role === 'ADMIN' && (
             <div className="flex justify-center mb-8">
-              <Link href="/blog/admin">
+              <Link href="/dashboard">
                 <Button className="bg-orange-500 hover:bg-orange-600">
                   <Plus className="h-4 w-4 mr-2" />
                   Admin Panel

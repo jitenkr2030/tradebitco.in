@@ -385,7 +385,7 @@ export default function ProductPage() {
                   <span className="text-gray-700">Third-party integrations (TradingView, etc.)</span>
                 </div>
               </div>
-              <Link href="/api">
+              <Link href="/api-docs">
                 <Button size="lg" className="bg-orange-500 hover:bg-orange-600">
                   Explore API Documentation
                   <ArrowRight className="h-4 w-4 ml-2" />
