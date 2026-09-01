@@ -6,6 +6,19 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Progress } from "@/components/ui/progress"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Switch } from "@/components/ui/switch"
+import { Separator } from "@/components/ui/separator"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { 
   TrendingUp, 
   TrendingDown, 
@@ -26,7 +39,10 @@ import {
   ArrowUpRight,
   ArrowDownRight,
   Eye,
-  Edit
+  Edit,
+  Trash2,
+  Save,
+  X
 } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { DashboardNav } from "@/components/dashboard-nav"
@@ -63,11 +79,36 @@ interface Trade {
   time: string
 }
 
+interface BotConfig {
+  takeProfit: string
+  stopLoss: string
+  maxPositionSize: string
+  maxDailyTrades: string
+  riskPerTrade: string
+  autoRestart: boolean
+  notifyOnTrade: boolean
+  notifyOnStopLoss: boolean
+}
+
+const defaultBotConfig: BotConfig = {
+  takeProfit: "5.0",
+  stopLoss: "2.0",
+  maxPositionSize: "1000",
+  maxDailyTrades: "50",
+  riskPerTrade: "1.0",
+  autoRestart: true,
+  notifyOnTrade: true,
+  notifyOnStopLoss: true,
+}
+
 export default function TraderDashboard() {
   const [user, setUser] = useState<User | null>(null)
   const [bots, setBots] = useState<TradingStrategy[]>([])
   const [recentTrades, setRecentTrades] = useState<Trade[]>([])
   const [loading, setLoading] = useState(true)
+  const [configBot, setConfigBot] = useState<TradingStrategy | null>(null)
+  const [botConfig, setBotConfig] = useState<BotConfig>(defaultBotConfig)
+  const [configSaving, setConfigSaving] = useState(false)
 
   useEffect(() => {
     // Get user session from cookie
@@ -145,6 +186,23 @@ export default function TraderDashboard() {
     ))
   }
 
+  const openBotConfig = (bot: TradingStrategy) => {
+    setConfigBot(bot)
+    setBotConfig(defaultBotConfig)
+  }
+
+  const saveBotConfig = () => {
+    setConfigSaving(true)
+    setTimeout(() => {
+      setConfigSaving(false)
+      setConfigBot(null)
+    }, 800)
+  }
+
+  const deleteBot = (botId: string) => {
+    setBots(prev => prev.filter(bot => bot.id !== botId))
+  }
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -164,17 +222,21 @@ export default function TraderDashboard() {
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Welcome back, {user?.name || 'Trader'}!</h1>
             <p className="text-muted-foreground">
-              Here's your trading overview and bot performance
+              Here&apos;s your trading overview and bot performance
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <Button>
-              <Plus className="w-4 h-4 mr-2" />
-              New Bot
+            <Button asChild>
+              <Link href="/trading/bots/templates">
+                <Plus className="w-4 h-4 mr-2" />
+                New Bot
+              </Link>
             </Button>
-            <Button variant="outline">
-              <Settings className="w-4 h-4 mr-2" />
-              Settings
+            <Button variant="outline" asChild>
+              <Link href="/settings">
+                <Settings className="w-4 h-4 mr-2" />
+                Settings
+              </Link>
             </Button>
           </div>
         </div>
@@ -196,7 +258,7 @@ export default function TraderDashboard() {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Today's P&L</CardTitle>
+              <CardTitle className="text-sm font-medium">Today&apos;s P&L</CardTitle>
               <TrendingUp className="h-4 w-4 text-green-600" />
             </CardHeader>
             <CardContent>
@@ -213,7 +275,7 @@ export default function TraderDashboard() {
               <Bot className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">2/3</div>
+              <div className="text-2xl font-bold">{bots.filter(b => b.status === 'RUNNING').length}/{bots.length}</div>
               <p className="text-xs text-muted-foreground">
                 Running
               </p>
@@ -312,13 +374,36 @@ export default function TraderDashboard() {
                           </>
                         )}
                       </Button>
-                      <Button size="sm" variant="ghost">
+                      <Button 
+                        size="sm" 
+                        variant="ghost"
+                        onClick={() => openBotConfig(bot)}
+                        title="Configure bot"
+                      >
                         <Settings className="w-4 h-4" />
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="ghost"
+                        onClick={() => deleteBot(bot.id)}
+                        title="Delete bot"
+                        className="text-red-500 hover:text-red-600"
+                      >
+                        <Trash2 className="w-4 h-4" />
                       </Button>
                     </div>
                   </CardContent>
                 </Card>
               ))}
+
+              {/* Add Bot Card */}
+              <Card className="border-dashed border-2 flex items-center justify-center min-h-[200px] hover:border-primary/50 transition-colors cursor-pointer" >
+                <Link href="/trading/bots/templates" className="text-center p-6">
+                  <Plus className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
+                  <p className="font-medium text-muted-foreground">Add New Bot</p>
+                  <p className="text-xs text-muted-foreground mt-1">Browse templates</p>
+                </Link>
+              </Card>
             </div>
           </TabsContent>
 
@@ -445,6 +530,136 @@ export default function TraderDashboard() {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Bot Configuration Dialog */}
+      <Dialog open={!!configBot} onOpenChange={(open) => { if (!open) setConfigBot(null) }}>
+        <DialogContent className="sm:max-w-[525px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Settings className="w-5 h-5" />
+              Configure {configBot?.name}
+            </DialogTitle>
+            <DialogDescription>
+              Adjust parameters for {configBot?.strategy} strategy on {configBot?.symbol}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="grid gap-4 py-4">
+            {/* Trading Parameters */}
+            <div className="space-y-2">
+              <h4 className="text-sm font-semibold flex items-center gap-2">
+                <Target className="w-4 h-4" />
+                Trading Parameters
+              </h4>
+              <Separator />
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="takeProfit">Take Profit (%)</Label>
+                  <Input
+                    id="takeProfit"
+                    type="number"
+                    step="0.1"
+                    value={botConfig.takeProfit}
+                    onChange={(e) => setBotConfig(prev => ({ ...prev, takeProfit: e.target.value }))}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="stopLoss">Stop Loss (%)</Label>
+                  <Input
+                    id="stopLoss"
+                    type="number"
+                    step="0.1"
+                    value={botConfig.stopLoss}
+                    onChange={(e) => setBotConfig(prev => ({ ...prev, stopLoss: e.target.value }))}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="maxPosition">Max Position Size ($)</Label>
+                  <Input
+                    id="maxPosition"
+                    type="number"
+                    value={botConfig.maxPositionSize}
+                    onChange={(e) => setBotConfig(prev => ({ ...prev, maxPositionSize: e.target.value }))}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="maxDailyTrades">Max Daily Trades</Label>
+                  <Input
+                    id="maxDailyTrades"
+                    type="number"
+                    value={botConfig.maxDailyTrades}
+                    onChange={(e) => setBotConfig(prev => ({ ...prev, maxDailyTrades: e.target.value }))}
+                  />
+                </div>
+                <div className="space-y-2 col-span-2">
+                  <Label htmlFor="riskPerTrade">Risk Per Trade (%)</Label>
+                  <Input
+                    id="riskPerTrade"
+                    type="number"
+                    step="0.1"
+                    value={botConfig.riskPerTrade}
+                    onChange={(e) => setBotConfig(prev => ({ ...prev, riskPerTrade: e.target.value }))}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Notifications */}
+            <div className="space-y-2">
+              <h4 className="text-sm font-semibold flex items-center gap-2">
+                <Activity className="w-4 h-4" />
+                Notifications
+              </h4>
+              <Separator />
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="autoRestart">Auto-restart on error</Label>
+                  <Switch
+                    id="autoRestart"
+                    checked={botConfig.autoRestart}
+                    onCheckedChange={(checked) => setBotConfig(prev => ({ ...prev, autoRestart: checked }))}
+                  />
+                </div>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="notifyOnTrade">Notify on every trade</Label>
+                  <Switch
+                    id="notifyOnTrade"
+                    checked={botConfig.notifyOnTrade}
+                    onCheckedChange={(checked) => setBotConfig(prev => ({ ...prev, notifyOnTrade: checked }))}
+                  />
+                </div>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="notifyOnStopLoss">Alert on stop-loss hit</Label>
+                  <Switch
+                    id="notifyOnStopLoss"
+                    checked={botConfig.notifyOnStopLoss}
+                    onCheckedChange={(checked) => setBotConfig(prev => ({ ...prev, notifyOnStopLoss: checked }))}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setConfigBot(null)}>
+              Cancel
+            </Button>
+            <Button onClick={saveBotConfig} disabled={configSaving}>
+              {configSaving ? (
+                <>
+                  <div className="w-4 h-4 mr-2 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <Save className="w-4 h-4 mr-2" />
+                  Save Configuration
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
